@@ -255,3 +255,27 @@ Only after M4 is verified live, in order, each with its own test. S1 (what-if ex
 3. Never push, create repositories, or change repository settings without the owner's explicit approval in that session.
 4. Before any push: `gitleaks detect` and the private word-list grep. Small, descriptive commits.
 5. Finish with the §18.8 summary: built and tested, simulated, skipped, exact commands and results. A test that did not run is reported as not run.
+
+---
+
+## 8. Milestone record
+
+### M0 — Pipeline first (2026-12-14) — gate passed
+
+**Built.** Hand scaffold (no `create-vite`): `package.json`, `vite.config.ts` with the base constant and the production-only CSP plugin, strict `tsconfig.json`, `eslint.config.js` with the domain import boundary rule, `index.html` with title, description, Open Graph title/description/url and favicon, `public/favicon.svg`, `src/main.tsx`, `src/app/App.tsx` (banner, masthead, footer), `src/app/routes.tsx`, `src/app/Placeholder.tsx`, `src/app/site.ts`, `src/app/styles/global.css`; `.nvmrc` (26), `.npmrc`, `.gitignore`, `LICENSE`, `SECURITY.md`, `CLAUDE.md`, `README.md`, `docs/build-spec.md` (moved from the root, D-21), this plan; `tests/config.test.ts` (3 tests), `e2e/smoke.spec.ts`, `playwright.config.ts`, `scripts/size.mjs`; `.github/workflows/ci.yml`, `deploy.yml`, `.github/dependabot.yml`.
+
+**Versions locked** (`package-lock.json`, generated under Node 26.15.0): react 19.3.1, react-dom 19.3.1, react-router 8.5.4, lucide-react 1.91.0; vite 8.4.3, @vitejs/plugin-react 6.3.1, typescript 5.9.3, vitest 5.1.2, @playwright/test 1.66.0, eslint 10.17.0, @eslint/js 10.0.1, typescript-eslint 8.76.0, eslint-plugin-react-hooks 7.1.1, eslint-plugin-react-refresh 0.5.8, globals 17.15.0, lighthouse 13.8.0, @types/node 26.6.12, @types/react 19.3.4, @types/react-dom 19.3.0.
+
+**Commands run and results (local, Node 26.15.0).** `npm run lint` clean. `npm run typecheck` clean. `npm test` 3 passed. `npm run build` one JS chunk 263.31 kB raw. `npm run size` 81.3 KB gzipped, limit 200 KB. `npm run test:e2e` 4 passed (desktop, tablet, mobile, desktop-motion): banner text, h1, CSP meta equal to spec §5, zero CSP violations, zero cross-origin requests, zero failed requests, zero console errors. `gitleaks detect --no-git` no leaks. Private-term grep over the staged files: no hits.
+
+**Independent review before the push.** One reviewer confirmed every action SHA against the GitHub API, the production-only CSP, the exact runtime dependency list, and public safety; it asked for two fixes (the `og` script deferred to M4, README claims softened) which were applied before the commit.
+
+**Public steps (owner-approved).** Repository `NorthwoodsCode/ai-cyber-defense-accelerator` created public with the description and homepage set; Pages source set to GitHub Actions through the API; private vulnerability reporting enabled because `SECURITY.md` points to it; `main` pushed (commit `4b277b9`).
+
+**CI on GitHub.** Run 49388698201 (CI, push): success. Run 49388698195 (Deploy): the gate job passed in 42 s; the first deploy attempt was rejected because the `github-pages` environment had been created with a branch policy for `master`. Fix: added a branch policy for `main`, deleted the `master` policy, re-ran the failed job: success. The environment now allows `main` only.
+
+**Live verification.** `https://northwoodscode.github.io/ai-cyber-defense-accelerator/` returned HTTP 200 and, loaded in Chromium through Playwright: banner text present, h1 present, `Demo under construction` visible, CSP meta equal to spec §5, no cross-origin requests, no failed requests, no console errors. `favicon.svg` and a hash route both return 200.
+
+**Deviations and notes.** `og` script deferred to M4 (no unused file). `@axe-core/playwright` deferred to M3. The deploy and CI workflows each run the full gate, so a push to `main` runs it twice; accepted for now. Lighthouse not yet run (M4).
+
+**Not done.** Nothing from the M0 list. M1 is next: tests first for D01–D07, then `src/domain/`.
