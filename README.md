@@ -2,7 +2,7 @@
 
 A guided, five-minute browser demonstration of how findings from AI-assisted code review and conventional security tools could become owned, approved and verified remediation work, and what an organization must have in place before it connects a real advanced AI security capability.
 
-**Status:** under construction. Milestone M0 (pipeline, CI and Pages deployment) is in place and the placeholder page is deployed. The demo will be published at `https://northwoodscode.github.io/ai-cyber-defense-accelerator/` once the guided tour is complete and verified on the live site.
+**Status:** under construction. Milestone M0 (pipeline, CI and Pages deployment) is in place and the placeholder page is deployed. Milestone M1 (the domain layer: priority policy, duplicate correlation, lifecycle guards, scenario clock, metrics, capacity model, tour script, session rules) is complete and unit-tested; no screen uses it yet. The demo will be published at `https://northwoodscode.github.io/ai-cyber-defense-accelerator/` once the guided tour is complete and verified on the live site.
 
 > Independent demonstration • Fictional data • No live AI or enterprise connection
 
@@ -16,7 +16,7 @@ A guided, five-minute browser demonstration of how findings from AI-assisted cod
 
 ## Real, simulated, proposed
 
-As designed. The "real" column is built from milestone M1 onward and is tested as it lands.
+As designed. The "real" column exists as tested domain code from milestone M1; the screens that show it arrive in M2.
 
 | Real in this demo | Simulated | Proposed, not built |
 |---|---|---|
