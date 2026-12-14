@@ -1,0 +1,20 @@
+{
+  "note": "Simulated verification results keyed by finding and attempt number. Spec §7.5. Text stays generic.",
+  "attempts": [
+    {
+      "findingId": "F01", "attempt": 1, "result": "failed",
+      "expected": "All 12 authorization regression checks pass.",
+      "observed": "11 of 12 passed. One legacy route is not covered by the change."
+    },
+    {
+      "findingId": "F01", "attempt": 2, "result": "passed",
+      "expected": "All 12 authorization regression checks pass.",
+      "observed": "12 of 12 passed."
+    }
+  ],
+  "default": {
+    "result": "passed",
+    "expected": "Agreed evidence is present.",
+    "observed": "Agreed evidence is present."
+  }
+}

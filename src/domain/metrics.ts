@@ -1,0 +1,127 @@
+/** Metrics and screen selectors. Spec §7.6, §4.2, plan D-09, D-18. Every number on screen comes from here or value.ts. */
+import { diffMinutes, isOverdue } from './clock'
+import { actionableFindings } from './dedupe'
+import { decide, PRIORITY_ORDER } from './priority'
+import { assetById } from './seed'
+import type { AppState, Asset, DomainEvent, Finding, Priority, PriorityDecision, RemediationCase } from './types'
+
+export const sourceObservations = (state: AppState): number => state.findings.length
+
+export const actionableCount = (state: AppState): number => actionableFindings(state.findings).length
+
+/** Actionable findings without a verified-closed case. */
+export function openWork(state: AppState): number {
+  const closed = new Set(state.cases.filter((c) => c.status === 'verified-closed').map((c) => c.findingId))
+  return actionableFindings(state.findings).filter((f) => !closed.has(f.id)).length
+}
+
+export const awaitingApproval = (state: AppState): number =>
+  state.cases.filter((c) => c.status === 'approval-pending').length
+
+export const verifiedFixes = (state: AppState): number =>
+  state.cases.filter((c) => c.status === 'verified-closed').length
+
+export const verificationFailures = (state: AppState): number =>
+  state.cases.reduce((n, c) => n + c.attempts.filter((a) => a.result === 'failed').length, 0)
+
+export const overdueCases = (state: AppState): RemediationCase[] => state.cases.filter((c) => isOverdue(c, state.clock))
+
+export const overdueCount = (state: AppState): number => overdueCases(state).length
+
+export interface Kpis {
+  actionable: number
+  awaitingApproval: number
+  verifiedFixes: number
+  overdue: number
+}
+
+/** The four overview cards. */
+export function kpis(state: AppState): Kpis {
+  return {
+    actionable: actionableCount(state),
+    awaitingApproval: awaitingApproval(state),
+    verifiedFixes: verifiedFixes(state),
+    overdue: overdueCount(state),
+  }
+}
+
+export interface PipelineCounts {
+  observed: number
+  actionable: number
+  owned: number
+  approved: number
+  verified: number
+}
+
+/** observed → actionable → owned → approved → verified. */
+export function pipelineCounts(state: AppState): PipelineCounts {
+  return {
+    observed: sourceObservations(state),
+    actionable: actionableCount(state),
+    owned: state.cases.filter((c) => c.ownerId !== null).length,
+    approved: state.cases.filter((c) => c.approval !== null).length,
+    verified: verifiedFixes(state),
+  }
+}
+
+export function caseForFinding(state: AppState, findingId: string): RemediationCase | null {
+  return state.cases.find((c) => c.findingId === findingId) ?? null
+}
+
+/** The case snapshot when a case exists, otherwise the live policy result. D01 asserts the two agree. */
+export function decisionFor(state: AppState, finding: Finding): PriorityDecision {
+  const c = caseForFinding(state, finding.id)
+  if (c) return c.decision
+  const asset = assetById(state, finding.assetId)
+  if (!asset) throw new Error(`Finding ${finding.id} references unknown asset ${finding.assetId}`)
+  return decide(finding, asset)
+}
+
+export function priorityDistribution(state: AppState): Record<Priority, number> {
+  const counts: Record<Priority, number> = { P1: 0, P2: 0, P3: 0, P4: 0 }
+  for (const f of actionableFindings(state.findings)) counts[decisionFor(state, f).priority] += 1
+  return counts
+}
+
+export interface QueueEntry {
+  finding: Finding
+  asset: Asset
+  decision: PriorityDecision
+  case: RemediationCase | null
+}
+
+/** Actionable findings by priority, then finding ID (D-09). */
+export function priorityQueue(state: AppState): QueueEntry[] {
+  return actionableFindings(state.findings)
+    .map((finding) => {
+      const asset = assetById(state, finding.assetId)
+      if (!asset) throw new Error(`Finding ${finding.id} references unknown asset ${finding.assetId}`)
+      return { finding, asset, decision: decisionFor(state, finding), case: caseForFinding(state, finding.id) }
+    })
+    .sort(
+      (a, b) =>
+        PRIORITY_ORDER.indexOf(a.decision.priority) - PRIORITY_ORDER.indexOf(b.decision.priority) ||
+        a.finding.id.localeCompare(b.finding.id),
+    )
+}
+
+/** Minutes from the OPEN_CASE event to `closedAt`; null until the case is closed. */
+export function timeToClosure(c: RemediationCase, events: readonly DomainEvent[]): number | null {
+  if (c.closedAt === null) return null
+  const opened = events.find((e) => e.type === 'OPEN_CASE' && e.caseId === c.id)
+  return opened ? diffMinutes(c.closedAt, opened.at) : null
+}
+
+/** Minutes between `dueAt` and `closedAt`; negative when closed early, never clipped. Null until closed. */
+export function closedAfterDue(c: RemediationCase): number | null {
+  if (c.closedAt === null || c.dueAt === null) return null
+  return diffMinutes(c.closedAt, c.dueAt)
+}
+
+export function recentActivity(state: AppState, limit: number): DomainEvent[] {
+  return state.events.slice(-limit).reverse()
+}
+
+export function caseEvents(state: AppState, caseId: string): DomainEvent[] {
+  return state.events.filter((e) => e.caseId === caseId)
+}

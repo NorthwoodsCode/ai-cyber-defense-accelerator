@@ -1,0 +1,48 @@
+{
+  "note": "Spec §10 and §17. Summaries are this project's words, 25 or fewer each, never provider text. Re-read the sources before acting on this list.",
+  "reviewedOn": "2026-12-14",
+  "defaultStatus": "not-assessed",
+  "routes": [
+    {
+      "id": "claude-security",
+      "title": "Claude Security",
+      "summary": "In beta on Enterprise plans; its scans run on a Mythos model.",
+      "sourceIds": ["S1", "S4"]
+    },
+    {
+      "id": "cyber-verification-program",
+      "title": "Direct model access",
+      "summary": "Through the Cyber Verification Program. Three tiers; Defense Access is the tier for organizations defending their own systems. Application required, approval not guaranteed.",
+      "sourceIds": ["S2"]
+    }
+  ],
+  "requirements": [
+    { "id": "CVP-01", "summary": "Applicant verified and approved through the Verification Portal for described defensive security work; matching a tier does not guarantee approval.", "sourceIds": ["S2"], "exampleStatus": "evidence-needed" },
+    { "id": "CVP-02", "summary": "Phishing-resistant sign-in (security key, passkey or smartcard); email magic links off. In force from 2026-12-15.", "sourceIds": ["S3"], "inForceFrom": "2026-12-15", "exampleStatus": "in-progress" },
+    { "id": "CVP-03", "summary": "Short-lived workload credentials from the platform's identity service; no static or long-lived API keys. In force from 2026-12-15.", "sourceIds": ["S3"], "inForceFrom": "2026-12-15", "exampleStatus": "evidence-needed" },
+    { "id": "CVP-04", "summary": "Each approved user signs in as themselves; no shared seats or sessions; usage attributable.", "sourceIds": ["S3"], "exampleStatus": "demonstrated-fictional" },
+    { "id": "CVP-05", "summary": "Named security contact who receives and acts on alerts.", "sourceIds": ["S3"], "exampleStatus": "demonstrated-fictional" },
+    { "id": "CVP-06", "summary": "Incident reporting clocks: 24 h security incidents, 72 h suspected misuse, 48 h to investigate flagged abuse, 7 days to answer inquiries.", "sourceIds": ["S3"], "exampleStatus": "in-progress" },
+    { "id": "CVP-07", "summary": "Notify the provider within 30 days of material change; supply compliance evidence on request.", "sourceIds": ["S3"], "exampleStatus": "evidence-needed" },
+    { "id": "CVP-08", "summary": "Data retention required for everyone enrolled in the program.", "sourceIds": ["S2"], "exampleStatus": "in-progress" },
+    { "id": "CVP-09", "summary": "Internal use only unless each external product is separately approved.", "sourceIds": ["S2"], "exampleStatus": "demonstrated-fictional" }
+  ],
+  "controls": [
+    { "id": "INT-01", "control": "Approved data scope and prohibited-data rules", "csf": ["Govern"] },
+    { "id": "INT-02", "control": "Named pilot owner, approved users, budget ceiling, success criteria", "csf": ["Govern"] },
+    { "id": "INT-03", "control": "Inventory of existing tools before building anything new", "csf": ["Identify"] },
+    { "id": "INT-04", "control": "Least privilege; read-only integration by default", "csf": ["Protect"] },
+    { "id": "INT-05", "control": "Human validation of AI findings; independent verification of fixes", "csf": ["Detect", "Respond"] },
+    { "id": "INT-06", "control": "Escalation, rollback and emergency suspension procedure", "csf": ["Respond", "Recover"] }
+  ],
+  "sources": [
+    { "id": "S1", "title": "Anthropic, Claude Mythos", "urls": ["https://www.anthropic.com/claude/mythos"] },
+    { "id": "S2", "title": "Anthropic, Cyber Verification Program", "urls": ["https://support.claude.com/en/articles/14604842-cyber-verification-program", "https://www.anthropic.com/news/cyber-verification-program"] },
+    { "id": "S3", "title": "Anthropic, Cyber Verification Program Security Requirements", "urls": ["https://support.claude.com/en/articles/17202708-cyber-verification-program-security-requirements"] },
+    { "id": "S4", "title": "Anthropic, Use Claude Security", "urls": ["https://support.claude.com/en/articles/14661296-use-claude-security"] },
+    { "id": "S5", "title": "NIST, Cybersecurity Framework 2.0 FAQs", "urls": ["https://www.nist.gov/cyberframework/faqs"] },
+    { "id": "S6", "title": "GitHub, configuring a publishing source", "urls": ["https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site"] },
+    { "id": "S7", "title": "Vite, static deployment", "urls": ["https://vite.dev/guide/static-deploy.html"] }
+  ],
+  "footer": "Requirements change. Re-read the sources before acting on this list."
+}

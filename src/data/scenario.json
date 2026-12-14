@@ -1,0 +1,66 @@
+{
+  "note": "Fictional building-materials distributor. Every name, system and finding is invented. Spec §8.",
+  "seedClock": "2027-01-11T09:00:00Z",
+  "personas": [
+    { "id": "avery", "name": "Avery", "role": "coordinator" },
+    { "id": "jordan", "name": "Jordan", "role": "engineer" },
+    { "id": "morgan", "name": "Morgan", "role": "reviewer" }
+  ],
+  "assets": [
+    { "id": "A1", "name": "Sample dealer portal", "lane": "Dealer Portal", "businessProcess": "Quote and order access", "exposure": "external", "criticality": "high" },
+    { "id": "A2", "name": "Sample identity service", "lane": "Platform Operations", "businessProcess": "Staff sign-in", "exposure": "internal", "criticality": "high" },
+    { "id": "A3", "name": "Sample analytics workspace", "lane": "Data & Reporting", "businessProcess": "Reporting", "exposure": "internal", "criticality": "medium" },
+    { "id": "A4", "name": "Sample service desk", "lane": "Service Desk", "businessProcess": "Employee assistance", "exposure": "internal", "criticality": "medium" },
+    { "id": "A5", "name": "Sample integration worker", "lane": "Dealer Portal", "businessProcess": "Order data exchange", "exposure": "unknown", "criticality": "high" }
+  ],
+  "findings": [
+    {
+      "id": "F01", "source": "sim-ai-review", "assetId": "A1",
+      "ruleKey": "authz-server-side", "componentKey": "quote-api",
+      "title": "Server-side authorization review needed",
+      "summary": "Quote API routes appear to rely on client-side checks for dealer scoping. Server-side authorization should be reviewed and enforced on every route.",
+      "severity": "critical", "exploitation": "not-confirmed",
+      "observedAt": "2027-01-11T08:40:00Z", "mergedInto": null
+    },
+    {
+      "id": "F02", "source": "sim-scanner", "assetId": "A1",
+      "ruleKey": "authz-server-side", "componentKey": "quote-api",
+      "title": "Authorization review needed on quote API",
+      "summary": "Scanner flagged quote API endpoints that answer without a server-side authorization check for the requesting dealer account.",
+      "severity": "critical", "exploitation": "not-confirmed",
+      "observedAt": "2027-01-11T08:45:00Z", "mergedInto": null
+    },
+    {
+      "id": "F03", "source": "sim-ai-review", "assetId": "A2",
+      "ruleKey": "access-review-overdue", "componentKey": "staff-directory",
+      "title": "Access review evidence overdue",
+      "summary": "The quarterly access review for the staff directory has no recorded evidence for the current period.",
+      "severity": "high", "exploitation": "not-confirmed",
+      "observedAt": "2027-01-11T08:05:00Z", "mergedInto": null
+    },
+    {
+      "id": "F04", "source": "sim-scanner", "assetId": "A3",
+      "ruleKey": "dependency-update-review", "componentKey": "report-runtime",
+      "title": "Dependency update review needed",
+      "summary": "The report runtime depends on a library version that is past its review window. An update review is due.",
+      "severity": "medium", "exploitation": "not-confirmed",
+      "observedAt": "2027-01-11T08:15:00Z", "mergedInto": null
+    },
+    {
+      "id": "F05", "source": "sim-scanner", "assetId": "A4",
+      "ruleKey": "access-documentation", "componentKey": "desk-admin",
+      "title": "Approved-access documentation incomplete",
+      "summary": "Administrative access to the service desk lacks the documented approval record that the access control expects.",
+      "severity": "low", "exploitation": "not-confirmed",
+      "observedAt": "2027-01-11T08:25:00Z", "mergedInto": null
+    },
+    {
+      "id": "F06", "source": "sim-ai-review", "assetId": "A5",
+      "ruleKey": "integration-control-context", "componentKey": "order-sync",
+      "title": "Integration control context missing",
+      "summary": "The order-sync integration has no recorded owner, data classification or exposure context, so its controls cannot be assessed yet.",
+      "severity": "unknown", "exploitation": "unknown",
+      "observedAt": "2027-01-11T08:50:00Z", "mergedInto": null
+    }
+  ]
+}
