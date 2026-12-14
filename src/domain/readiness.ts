@@ -62,3 +62,13 @@ export function sourceById(id: string): Source | undefined {
 export function wordCount(text: string): number {
   return text.trim().split(/\s+/).filter(Boolean).length
 }
+
+/** The status a requirement shows: the fictional example behind the toggle, otherwise the default, `not-assessed` (D-31). */
+export function requirementStatus(r: ProviderRequirement, example: boolean): ReadinessStatus {
+  return example ? r.exampleStatus : READINESS.defaultStatus
+}
+
+/** Requirements whose shown status is not `not-assessed`. Zero without the example toggle, by construction. */
+export function assessedCount(example: boolean): number {
+  return READINESS.requirements.filter((r) => requirementStatus(r, example) !== 'not-assessed').length
+}

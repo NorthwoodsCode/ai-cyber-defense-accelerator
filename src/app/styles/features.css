@@ -1,0 +1,166 @@
+/* Route-specific layout. */
+
+/* Case workbench */
+.plan {
+  background: var(--surface-2);
+  border-radius: var(--radius-sm);
+  padding: 0.75rem 1rem;
+  margin: 0.75rem 0;
+}
+
+.plan p:last-child {
+  margin-bottom: 0;
+}
+
+.history {
+  margin: 0.75rem 0;
+}
+
+.history summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.history ol {
+  margin: 0.5rem 0 0;
+  padding-left: 1.2rem;
+  font-size: 0.9375rem;
+}
+
+/* Readiness */
+.route {
+  padding: 0.75rem 1rem;
+  background: var(--surface-2);
+  border-radius: var(--radius-sm);
+}
+
+.route__title {
+  font-size: 1rem;
+  margin-bottom: 0.35rem;
+}
+
+/* Capacity model */
+.grid--value {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+@media (min-width: 1024px) {
+  .grid--value {
+    grid-template-columns: minmax(0, 3fr) minmax(18rem, 2fr);
+  }
+
+  .results {
+    position: sticky;
+    top: 1rem;
+  }
+}
+
+.results {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 1.25rem;
+  box-shadow: var(--shadow);
+}
+
+.hero {
+  margin: 0.5rem 0 1rem;
+  display: flex;
+  flex-direction: column;
+}
+
+.hero__value {
+  font-size: clamp(2.5rem, 5vw, 3.25rem);
+  font-weight: 700;
+  line-height: 1;
+}
+
+.hero__label {
+  color: var(--muted);
+}
+
+/* Report */
+.report {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: clamp(1.25rem, 3vw, 2rem);
+  box-shadow: var(--shadow);
+}
+
+.report section + section {
+  margin-top: 1.5rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--border);
+}
+
+.report h2 {
+  font-size: 1.125rem;
+  margin-bottom: 0.5rem;
+}
+
+.facts--report {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr));
+}
+
+/* About */
+.path {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr));
+  gap: 1rem;
+  counter-reset: step;
+}
+
+.path__step {
+  position: relative;
+  background: var(--surface-2);
+  border-radius: var(--radius-sm);
+  padding: 0.75rem 1rem;
+  counter-increment: step;
+}
+
+.path__name {
+  display: block;
+  font-weight: 700;
+}
+
+.path__name::before {
+  content: counter(step) '. ';
+  color: var(--accent-ink);
+}
+
+.path__detail {
+  display: block;
+  color: var(--muted);
+  font-size: 0.9375rem;
+}
+
+.path__arrow {
+  position: absolute;
+  right: -0.9rem;
+  top: 50%;
+  width: 1.1rem;
+  height: 1.1rem;
+  transform: translateY(-50%);
+  color: #94a3b8;
+}
+
+@media (max-width: 639px) {
+  .path__arrow {
+    display: none;
+  }
+}
+
+.diagram {
+  margin: 0;
+  padding: 1rem;
+  background: var(--surface-2);
+  border-radius: var(--radius-sm);
+  font-family: var(--mono);
+  font-size: 0.8125rem;
+  line-height: 1.4;
+  overflow-x: auto;
+}
