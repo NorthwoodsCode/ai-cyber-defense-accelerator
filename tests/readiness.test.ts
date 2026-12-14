@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { READINESS, READINESS_STATUS_LABELS, SOURCE_IDS, wordCount } from '../src/domain/readiness'
+import { assessedCount, READINESS, READINESS_STATUS_LABELS, requirementStatus, SOURCE_IDS, wordCount } from '../src/domain/readiness'
 
 const SPEC_URLS = [
   'https://www.anthropic.com/claude/mythos',
@@ -97,5 +97,14 @@ describe('readiness content (spec §10, §17, D-25)', () => {
     expect(wordCount('one two  three')).toBe(3)
     expect(wordCount('  ')).toBe(0)
     expect(wordCount('24 h security incidents; 7 days to answer')).toBe(8)
+  })
+
+  it('shows every requirement as not assessed unless the fictional example is on, and counts accordingly', () => {
+    for (const r of READINESS.requirements) {
+      expect(requirementStatus(r, false)).toBe('not-assessed')
+      expect(requirementStatus(r, true)).toBe(r.exampleStatus)
+    }
+    expect(assessedCount(false)).toBe(0)
+    expect(assessedCount(true)).toBe(READINESS.requirements.length)
   })
 })

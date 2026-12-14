@@ -1,5 +1,6 @@
+import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
-import { CSP, CSP_DIRECTIVES, SITE_BASE, SITE_URL } from '../src/app/site'
+import { CSP, CSP_DIRECTIVES, SITE_BASE, SITE_DESCRIPTION, SITE_TITLE, SITE_URL } from '../src/app/site'
 
 describe('site constants (spec §5, §14)', () => {
   // Forks: update SITE_BASE, SITE_URL and REPO_URL in src/app/site.ts, or this check fails in CI on purpose.
@@ -31,5 +32,11 @@ describe('site constants (spec §5, §14)', () => {
     expect(CSP_DIRECTIVES).toHaveLength(required.length)
     expect(CSP).toBe(CSP_DIRECTIVES.join('; '))
     expect(CSP).not.toContain('unsafe')
+  })
+
+  it('index.html carries the title and description from site.ts, so the two cannot drift', () => {
+    const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8')
+    expect(html).toContain(`<title>${SITE_TITLE}</title>`)
+    expect(html).toContain(`<meta name="description" content="${SITE_DESCRIPTION}" />`)
   })
 })
