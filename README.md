@@ -1,10 +1,12 @@
 # AI Cyber Defense Accelerator — demo edition
 
-A guided, five-minute browser demonstration of how findings from AI-assisted code review and conventional security tools could become owned, approved and verified remediation work, and what an organization must have in place before it connects a real advanced AI security capability.
+A five-minute guided browser demonstration of how findings from AI-assisted code review and conventional security tools become owned, approved and verified remediation work, and what an organization must have in place before it connects a real advanced AI security capability.
 
-**Status:** under construction. Milestones M0 (pipeline, CI and Pages deployment), M1 (the domain layer: priority policy, duplicate correlation, lifecycle guards, scenario clock, metrics, capacity model, tour script, session rules), M2 (all seven screens in Explore mode, the overview dashboard and the Guided-mode shell) and M3 (the eleven-step guided tour: rail, step runner, Back and step dots, keyboard control, finale, print pass; browser tests E01–E06) are complete. The showcase pass (M4: README, link preview, Lighthouse scores, live verification) is next. The demo will be published at `https://northwoodscode.github.io/ai-cyber-defense-accelerator/` once that verification is done.
+**Live demo:** <https://northwoodscode.github.io/ai-cyber-defense-accelerator/>
 
 > Independent demonstration • Fictional data • No live AI or enterprise connection
+
+[![The overview dashboard at step 8 of the guided tour: five actionable findings, nothing awaiting approval, one verified fix, nothing overdue, and the pipeline from observed to verified](docs/screenshots/dashboard-desktop.png)](https://northwoodscode.github.io/ai-cyber-defense-accelerator/)
 
 ## What you will see in five minutes
 
@@ -16,11 +18,55 @@ A guided, five-minute browser demonstration of how findings from AI-assisted cod
 
 ## Real, simulated, proposed
 
-As designed. The "real" column is tested domain code from milestone M1, shown on the screens built in M2 and walked by the guided tour from M3.
-
 | Real in this demo | Simulated | Proposed, not built |
 |---|---|---|
 | Priority rules, duplicate correlation, lifecycle guards, scenario clock, metrics, capacity math | Findings, personas, remediation actions, verification results | Integration with a real security product, ticketing, identity and asset records |
+
+The "real" column is tested domain code; the screens show its output and the guided tour drives it with the same commands the Explore-mode controls use.
+
+## Architecture
+
+```mermaid
+flowchart LR
+  seed["Seed scenario (fictional)"] --> replay["replay(seed, events)"]
+  replay --> state["AppState"]
+  state --> selectors["Selectors: metrics, value, readiness"]
+  selectors --> screens["Seven screens and the overview dashboard"]
+  tour["Tour script, 11 steps"] --> apply["apply(state, command)"]
+  explore["Explore-mode controls"] --> apply
+  apply -- accepted --> events["Event log"]
+  apply -- rejected --> reason["Reason shown on the disabled control"]
+  events --> replay
+  events --> timeline["Timeline on screen"]
+  events --> session["sessionStorage acda.v2, this tab only"]
+```
+
+- **Event-sourced state.** `state = replay(seed, events)`; every change goes through `apply(state, command)`, which returns a rejection reason instead of throwing. React never mutates domain state, and the timeline on screen is the event log.
+- **Pure domain.** `src/domain/` imports nothing from React or the DOM; every number on screen comes from a tested selector.
+- **One bundle, no network.** Hash routing, no lazy routes, no dynamic imports. The production build carries a Content-Security-Policy whose only connection is one optional pageview (see below). The page keeps working offline once loaded.
+- **Stack.** React 19.3.1, React Router 8.5.4, lucide-react 1.91.0, TypeScript 5.9.3, Vite 8.4.3, Vitest 5.1.2, Playwright 1.66.0, axe-core for Playwright 4.14.1, ESLint 10.17.0, Lighthouse 13.8.0, Node 26 (pinned in `.nvmrc`). No state, chart, UI or validation library.
+
+## Quality signals
+
+[![CI](https://github.com/NorthwoodsCode/ai-cyber-defense-accelerator/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/NorthwoodsCode/ai-cyber-defense-accelerator/actions/workflows/ci.yml)
+
+- **Tests on every push.** 177 unit tests (Vitest, domain and configuration) plus 2 tests of the analytics loader; 17 browser tests across four Playwright projects (desktop, tablet, phone, desktop with motion), 62 passing and 6 skipped by design (motion-only checks skip under reduced motion). The browser suite walks all eleven tour steps, asserts zero cross-origin requests, repeats the tour offline, prints the report to one page and runs axe on every route in both themes.
+- **Bundle.** 118.1 KB of gzipped JavaScript against a 200 KB budget (`npm run size`).
+- **Lighthouse, desktop preset.** Lighthouse 13.8.0 with Chrome 159, run on 2026-12-14 (01:52 UTC on 2026-12-15) against `vite preview` of the production build at `http://localhost:4173/ai-cyber-defense-accelerator/` (`npm run lighthouse`, simulated throttling):
+
+  | Performance | Accessibility | Best practices | SEO |
+  |:-:|:-:|:-:|:-:|
+  | 100 | 100 | 100 | 91 |
+
+  The same run against the live URL four minutes later gave the same four scores. The one failing SEO audit is `robots.txt`, and both reports give the same reason: `Fetch of robots.txt failed: ... CSP violation`. Lighthouse fetches `/robots.txt` from inside the page, and the page's Content-Security-Policy allows no connection except the analytics endpoint, so the fetch is blocked by design. (The host root, which this project site does not control, has no `robots.txt` either; the project path returns 404.) Lighthouse 13 also scores an "agentic browsing" category (`llms.txt`, an ARD manifest); it is not a target and scored 50.
+- **Live checks.** After each deploy, an automated Chromium run has opened the live URL and completed the whole tour, in both colour themes since the dark theme landed. The owner's own walk-through from a phone and a laptop is still pending (see Limitations).
+
+## Jump to a step
+
+A deep link opens the tour at that step with the scenario in the state the tour would have reached; press the step's button to run it.
+
+- Step 6, *The fix that did not hold*: <https://northwoodscode.github.io/ai-cyber-defense-accelerator/#/cases/C-001?tour=6>
+- Step 8, *Verified, then closed*: <https://northwoodscode.github.io/ai-cyber-defense-accelerator/#/?tour=8>
 
 ## Run it locally
 
@@ -30,21 +76,13 @@ npm ci
 npm run dev
 ```
 
-`npm run lint`, `npm run typecheck`, `npm test`, `npm run build`, `npm run size` and `npm run test:e2e` are the gates CI runs.
+`npm run lint`, `npm run typecheck`, `npm test`, `npm run build`, `npm run size` and `npm run test:e2e` are the gates CI runs. `npm run og` rebuilds and recaptures the link-preview image; `npm run lighthouse` measures a running `npm run preview`.
 
 ## Documents
 
 - [Build specification](docs/build-spec.md)
 - [Build plan and decisions](docs/build-plan.md)
 - [Security notes](SECURITY.md)
-
-## Limitations
-
-Fictional data. Simulated actions. No live AI. Not an assessment of any organization. Not affiliated with Anthropic. The page is designed to work offline once loaded (verified by a browser test at milestone M3); a reload while offline is not supported.
-
-## License
-
-[MIT](LICENSE)
 
 ## Public site analytics
 
@@ -53,3 +91,11 @@ The GitHub Pages site uses [Umami Cloud](https://umami.is/) for aggregate traffi
 Local builds, automated browsers, offline sessions and browsers signaling Global Privacy Control or Do Not Track are excluded. To opt out on this browser across the portfolio, set `localStorage.setItem('umami.disabled', '1')` on the Pages origin and reload. Remove that key to opt back in.
 
 The locally served [Umami tracker](https://cloud.umami.is/script.js) is an unmodified MIT-licensed copy in `public/umami/script.js` (SHA-256 `417a0b92f86899cb94acadcfabc431f1dbff2cb8d2b131f029580e3fd26713dd`). Review changes and rerun privacy checks before replacing it. Clear the public website ID in `public/analytics.js` and redeploy to stop collection.
+
+## Limitations
+
+Fictional data. Simulated actions. No live AI. Not an assessment of any organization. Not affiliated with Anthropic. Role simulation is not access control, and the event log is not an audit trail (see [SECURITY.md](SECURITY.md)). The page works offline once loaded (browser test E03); a reload while offline is not supported. The showcase milestone's last gate, the owner completing the tour on the live URL from a phone and a laptop, has not happened yet; every deploy has been checked by an automated browser walk of the full tour instead.
+
+## License
+
+[MIT](LICENSE)
