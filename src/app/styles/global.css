@@ -1,35 +1,47 @@
-/* Tokens, base, frame and print. Light theme, slate neutrals, one accent (spec §4.5). */
+/* Tokens, base, frame and print. Red, white and black (D-44), one accent; dark theme keyed to data-theme (D-43). */
 :root {
-  --bg: #f8fafc;
+  color-scheme: light;
+  --bg: #f4f4f5;
   --surface: #ffffff;
-  --surface-2: #f1f5f9;
-  --text: #0f172a;
-  --muted: #475569;
-  --border: #e2e8f0;
-  --accent: #0f766e;
-  --accent-ink: #115e59;
-  --accent-soft: #ccfbf1;
-  --banner-bg: #0f172a;
-  --banner-text: #e2e8f0;
+  --surface-2: #f0f0f1;
+  --text: #111111;
+  --muted: #5b5b5b;
+  --border: #e4e4e7;
+  --line: #cfcfd4;
+  --line-soft: #e8e8ea;
+  --line-strong: #bdbdc3;
+  --fill-muted: #8e8e96;
+  --accent: #c8102e;
+  --accent-ink: #9f0c24;
+  --accent-hover: #9f0c24;
+  --accent-soft: #fde8eb;
+  --accent-ring: color-mix(in srgb, var(--accent) 55%, transparent);
+  --banner-bg: #111111;
+  --banner-text: #ffffff;
+  --notice-bg: #fef3c7;
+  --notice-border: #fcd34d;
+  --warning-ink: #b45309;
+  --chip-tint: 12%;
+  --chip-line: 40%;
 
-  /* Status tones (dataviz reference palette, fixed) and neutrals. Always paired with an icon and text. */
+  /* Status tones (dataviz reference palette, fixed, never themed) and neutrals. Always paired with an icon and text. */
   --tone-critical: #dc3c3d;
   --tone-serious: #f18a59;
   --tone-warning: #fbb315;
   --tone-info: #257de0;
   --tone-good: #0aac23;
   --tone-good-ink: #006c10;
-  --tone-neutral: #64748b;
-  --tone-accent: #0f766e;
-  /* Ordinal ramp for P1–P4, validated: one hue, monotone lightness, light end 2.49:1 on white. */
-  --tone-p1: #134e4a;
-  --tone-p2: #0f766e;
-  --tone-p3: #0d9488;
-  --tone-p4: #14b8a6;
+  --tone-neutral: #6b6b73;
+  --tone-accent: #111111;
+  /* Ordinal ramp for P1–P4 in the brand hue, validated (--ordinal): monotone lightness, light end 3.12:1 on white. */
+  --tone-p1: #7a0c1e;
+  --tone-p2: #a3122a;
+  --tone-p3: #c8102e;
+  --tone-p4: #e8697a;
 
   --radius: 12px;
   --radius-sm: 8px;
-  --shadow: 0 1px 2px rgb(15 23 42 / 0.04), 0 8px 24px rgb(15 23 42 / 0.05);
+  --shadow: 0 1px 2px rgb(0 0 0 / 0.04), 0 8px 24px rgb(0 0 0 / 0.06);
   --font: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
   --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   --nav-w: 232px;
@@ -38,14 +50,47 @@
   --rail-sheet: 17rem;
 }
 
+/* Dark theme: the same roles re-stepped for a dark surface; status tones stay. Print always uses the light tokens. */
+@media not print {
+  :root[data-theme='dark'] {
+    color-scheme: dark;
+    --bg: #0e0e0f;
+    --surface: #171718;
+    --surface-2: #202023;
+    --text: #f3f3f3;
+    --muted: #a8a8ad;
+    --border: #2c2c31;
+    --line: #3a3a40;
+    --line-soft: #26262b;
+    --line-strong: #4b4b52;
+    --fill-muted: #76767e;
+    --accent: #d9262f;
+    --accent-ink: #ff6b77;
+    --accent-hover: #b81f27;
+    --accent-soft: #3a1418;
+    --banner-bg: #000000;
+    --banner-text: #f3f3f3;
+    --notice-bg: #33280a;
+    --notice-border: #7a5a0b;
+    --warning-ink: #fbb315;
+    --chip-tint: 22%;
+    --chip-line: 55%;
+    --tone-good-ink: #3fd45a;
+    --tone-neutral: #9a9aa0;
+    --tone-accent: #e6e6e6;
+    /* Ordinal ramp for the dark surface, validated (--ordinal): P1 brightest, light end 2.58:1 on the surface. */
+    --tone-p1: #ff8a94;
+    --tone-p2: #ef5663;
+    --tone-p3: #c93040;
+    --tone-p4: #a82837;
+    --shadow: 0 1px 2px rgb(0 0 0 / 0.4), 0 8px 24px rgb(0 0 0 / 0.35);
+  }
+}
+
 *,
 *::before,
 *::after {
   box-sizing: border-box;
-}
-
-html {
-  color-scheme: light;
 }
 
 body {
@@ -60,7 +105,7 @@ body {
 }
 
 a {
-  color: var(--accent);
+  color: var(--accent-ink);
   text-underline-offset: 0.15em;
 }
 
@@ -284,6 +329,33 @@ p {
 /* Masthead */
 .masthead {
   padding: 1rem clamp(1rem, 3vw, 2rem) 0.5rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.theme-toggle {
+  flex: none;
+}
+
+.theme-toggle[aria-pressed='true'] {
+  border-color: var(--border);
+}
+
+@media (max-width: 639px) {
+  .theme-toggle__label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+
+  .theme-toggle .button__icon {
+    margin: 0;
+  }
 }
 
 .masthead__brand {
@@ -556,7 +628,7 @@ p {
     max-height: var(--rail-sheet);
     overflow: auto;
     border-top: 1px solid var(--border);
-    box-shadow: 0 -8px 24px rgb(15 23 42 / 0.08);
+    box-shadow: 0 -8px 24px rgb(0 0 0 / 0.12);
   }
 
   .frame--guided .frame__main {
@@ -572,8 +644,8 @@ p {
   gap: 1rem;
   margin: 0.75rem clamp(1rem, 3vw, 2rem) 0;
   padding: 0.6rem 1rem;
-  background: #fef3c7;
-  border: 1px solid #fcd34d;
+  background: var(--notice-bg);
+  border: 1px solid var(--notice-border);
   border-radius: var(--radius);
 }
 
@@ -647,6 +719,7 @@ p {
   .nav,
   .strip,
   .rail,
+  .theme-toggle,
   .notice,
   .skip,
   .page__actions,
@@ -714,7 +787,7 @@ p {
   .kpi {
     box-shadow: none;
     break-inside: avoid;
-    border-color: #cbd5e1;
+    border-color: var(--line);
   }
 
   a {

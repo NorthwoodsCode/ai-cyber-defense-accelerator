@@ -1,5 +1,6 @@
 import { ShieldCheck } from 'lucide-react'
 import { Link } from 'react-router'
+import { ThemeToggle } from './ThemeToggle'
 
 /** Site identity. Not an h1: each route owns its h1. */
 export function Masthead() {
@@ -12,6 +13,7 @@ export function Masthead() {
           <span className="masthead__title">AI Cyber Defense Accelerator</span>
         </span>
       </Link>
+      <ThemeToggle />
     </header>
   )
 }

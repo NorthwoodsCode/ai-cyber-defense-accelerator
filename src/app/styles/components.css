@@ -22,8 +22,8 @@
 }
 
 .button:hover:not(:disabled) {
-  background: var(--accent-ink);
-  border-color: var(--accent-ink);
+  background: var(--accent-hover);
+  border-color: var(--accent-hover);
 }
 
 .button:disabled {
@@ -115,11 +115,11 @@
 /* Tour pulse (D-32): a ring that grows over ~240 ms, once every 1.2 s. Off under reduced motion via the global rule. */
 @keyframes pulse {
   0% {
-    box-shadow: 0 0 0 0 rgb(15 118 110 / 0.55);
+    box-shadow: 0 0 0 0 var(--accent-ring);
   }
   20%,
   100% {
-    box-shadow: 0 0 0 12px rgb(15 118 110 / 0);
+    box-shadow: 0 0 0 12px transparent;
   }
 }
 
@@ -150,8 +150,8 @@
   gap: 0.35rem;
   padding: 0.15rem 0.6rem 0.15rem 0.45rem;
   border-radius: 999px;
-  border: 1px solid color-mix(in srgb, var(--tone) 40%, #fff);
-  background: color-mix(in srgb, var(--tone) 12%, #fff);
+  border: 1px solid color-mix(in srgb, var(--tone) var(--chip-line), var(--surface));
+  background: color-mix(in srgb, var(--tone) var(--chip-tint), var(--surface));
   color: var(--text);
   font-size: 0.875rem;
   font-weight: 600;
@@ -189,7 +189,7 @@
 .chip--p4 { --tone: var(--tone-p4); }
 
 .chip--warning .chip__icon {
-  color: #b45309;
+  color: var(--warning-ink);
 }
 
 .chip--good .chip__icon {
@@ -219,8 +219,8 @@
 }
 
 .card--highlight {
-  border-color: #fcd34d;
-  background: #fffbeb;
+  border-color: var(--notice-border);
+  background: color-mix(in srgb, var(--notice-bg) 45%, var(--surface));
 }
 
 .card__head {
@@ -316,7 +316,7 @@
 }
 
 .kpi--warning .kpi__icon {
-  color: #b45309;
+  color: var(--warning-ink);
 }
 
 .kpi__value {
@@ -559,7 +559,7 @@
   font: inherit;
   color: var(--text);
   background: var(--surface);
-  border: 1px solid #cbd5e1;
+  border: 1px solid var(--line);
   border-radius: var(--radius-sm);
   padding: 0.5rem 0.7rem;
   min-height: 2.5rem;
@@ -637,7 +637,7 @@ label.small {
   width: 6.5rem;
   font: inherit;
   padding: 0.35rem 0.5rem;
-  border: 1px solid #cbd5e1;
+  border: 1px solid var(--line);
   border-radius: var(--radius-sm);
   font-variant-numeric: tabular-nums;
 }
@@ -685,12 +685,12 @@ label.small {
   border-radius: var(--radius);
   padding: 1.5rem;
   max-width: min(28rem, calc(100vw - 2rem));
-  box-shadow: 0 24px 64px rgb(15 23 42 / 0.3);
+  box-shadow: 0 24px 64px rgb(0 0 0 / 0.35);
   color: var(--text);
 }
 
 .dialog::backdrop {
-  background: rgb(15 23 42 / 0.5);
+  background: rgb(0 0 0 / 0.55);
 }
 
 .dialog__title {
@@ -708,7 +708,7 @@ label.small {
 /* Empty state */
 .empty {
   padding: 1.5rem;
-  border: 1px dashed #cbd5e1;
+  border: 1px dashed var(--line);
   border-radius: var(--radius);
   background: var(--surface);
 }
@@ -818,7 +818,7 @@ label.small {
 }
 
 .flow__track {
-  fill: #cbd5e1;
+  fill: var(--line);
 }
 
 .flow__bar {
@@ -843,7 +843,7 @@ label.small {
 
 .flow__arrow {
   fill: none;
-  stroke: #94a3b8;
+  stroke: var(--fill-muted);
   stroke-width: 2;
   stroke-linecap: round;
   stroke-linejoin: round;
@@ -854,12 +854,12 @@ label.small {
 }
 
 .pchart__grid {
-  stroke: #e7e7e7;
+  stroke: var(--line-soft);
   stroke-width: 1;
 }
 
 .pchart__axis {
-  stroke: #c2c2c2;
+  stroke: var(--line-strong);
   stroke-width: 1;
 }
 
@@ -910,7 +910,7 @@ label.small {
   background: var(--tone-neutral);
 }
 
-.segbar__part--neutral { background: #94a3b8; }
+.segbar__part--neutral { background: var(--fill-muted); }
 .segbar__part--warning { background: var(--tone-warning); }
 .segbar__part--info { background: var(--tone-info); }
 .segbar__part--accent { background: var(--tone-accent); }
@@ -932,7 +932,7 @@ label.small {
   border-radius: 3px;
   margin-right: 0.4rem;
   vertical-align: -1px;
-  background: #94a3b8;
+  background: var(--fill-muted);
 }
 
 .minibars {

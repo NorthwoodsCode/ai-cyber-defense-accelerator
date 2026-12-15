@@ -20,3 +20,4 @@ export const FINALE_TITLE = 'That is the whole story'
 export const FINALE_TEXT =
   'Six findings from two tools became one owned, approved and verified fix, with every hand-off recorded. Explore the same scenario freely, run it again, or read how it is built.'
 export const ROLE_LABELS: Record<string, string> = { coordinator: 'Coordinator', engineer: 'Engineer', reviewer: 'Reviewer' }
+export const DARK_THEME = 'Dark theme'
