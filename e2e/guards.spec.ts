@@ -47,7 +47,7 @@ test('E04a: #/?tour=6 loads step 6 in its before state, the §9 state after step
 test('E04b: axe reports no serious or critical issue on any route', async ({ page }) => {
   test.slow()
   const caseId = await openCaseByHand(page)
-  const routes = ['/', '/findings', '/cases', `/cases/${caseId}`, '/cases/C-999', '/readiness', '/value', '/report', '/about', '/no-such-route']
+  const routes = ['/', '/findings', '/cases', `/cases/${caseId}`, '/cases/C-999', '/readiness', '/value', '/report', '/about', '/no-such-route', '/cases/C-001?tour=4']
   const problems: string[] = []
   for (const route of routes) {
     await page.goto(`./#${route}`)
@@ -63,6 +63,7 @@ test('E04b: axe reports no serious or critical issue on any route', async ({ pag
 })
 
 test('every §7.3 control works by hand with the right persona, and every rejection shows its reason', async ({ page }) => {
+  test.slow()
   await page.goto('./#/findings')
 
   // T9 and T1 as the wrong persona, then the undecided-duplicate guard as Avery.

@@ -103,3 +103,56 @@ export async function openCaseByHand(page: Page): Promise<string> {
   await expect(statusChip(page)).toHaveText('Assigned')
   return id
 }
+
+/** The tour rail (or the finale card), the one `Guided demo` region. */
+export function rail(page: Page) {
+  return page.getByRole('region', { name: 'Guided demo' })
+}
+
+/** The rail as the tests see it: step number, finale flag and the primary button's label. */
+async function railState(page: Page): Promise<string> {
+  const r = rail(page)
+  const primary = r.getByTestId('tour-primary')
+  const [step, finale, count] = await Promise.all([r.getAttribute('data-tour-step'), r.getAttribute('data-tour-finale'), primary.count()])
+  const label = count > 0 ? ((await primary.textContent()) ?? '').trim() : ''
+  return `${step}|${finale}|${label}`
+}
+
+/**
+ * Presses the rail's primary button and waits until the press has taken effect (the label, the step or the finale
+ * changed, or a rejection is showing) and the step's commands and transitions have settled (spec §4.3).
+ */
+export async function pressPrimary(page: Page): Promise<void> {
+  const before = await railState(page)
+  await rail(page).getByTestId('tour-primary').click()
+  await expect.poll(async () => (await railState(page)) !== before || (await rail(page).getByTestId('tour-error').count()) > 0).toBe(true)
+  await expect(rail(page)).toHaveAttribute('data-tour-settled', 'true')
+}
+
+/** Runs step n's commands if it has any, leaving the rail on step n with the button reading Next or Finish. */
+export async function runStepCommands(page: Page, n: number): Promise<void> {
+  const r = rail(page)
+  await expect(r).toHaveAttribute('data-tour-step', String(n))
+  const primary = r.getByTestId('tour-primary')
+  const label = ((await primary.textContent()) ?? '').trim()
+  if (label !== 'Next' && label !== 'Finish') {
+    await pressPrimary(page)
+    await expect(primary).toHaveText(/^(Next|Finish)$/)
+    await expect(r).toHaveAttribute('data-tour-step', String(n))
+  }
+}
+
+/** Presses the primary button through all 11 steps until the finale card appears; `afterStep` runs once step n's commands are in. */
+export async function runTour(page: Page, afterStep?: (n: number) => Promise<void>): Promise<void> {
+  for (let n = 1; n <= 11; n++) {
+    await runStepCommands(page, n)
+    if (afterStep) await afterStep(n)
+    await pressPrimary(page)
+  }
+  await expect(rail(page)).toHaveAttribute('data-tour-finale', 'true')
+}
+
+/** The true value of a KPI tile (the count-up shows a transient number; the hidden span carries the real one). */
+export function kpiValue(page: Page, testId: string) {
+  return page.getByTestId(testId).locator('.visually-hidden')
+}
