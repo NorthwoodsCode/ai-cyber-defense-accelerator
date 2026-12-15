@@ -10,3 +10,13 @@ export const RETURN_TO_STEP = 'Return to step'
 export const ADVANCE_DAY = '+1 day'
 export const SHOW_EXAMPLE = 'Show fictional example'
 export const RESET_ASSUMPTIONS = 'Reset assumptions'
+export const BACK = 'Back'
+export const NEXT = 'Next'
+export const FINISH = 'Finish'
+export const EXPLORE_FREELY = 'Explore freely'
+export const RESTART = 'Restart'
+export const VIEW_SOURCE = 'View source'
+export const FINALE_TITLE = 'That is the whole story'
+export const FINALE_TEXT =
+  'Six findings from two tools became one owned, approved and verified fix, with every hand-off recorded. Explore the same scenario freely, run it again, or read how it is built.'
+export const ROLE_LABELS: Record<string, string> = { coordinator: 'Coordinator', engineer: 'Engineer', reviewer: 'Reviewer' }

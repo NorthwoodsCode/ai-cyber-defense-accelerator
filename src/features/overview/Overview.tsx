@@ -111,7 +111,7 @@ export function Overview() {
       </div>
 
       <Section title="Priority queue" id="queue" aside={<Link to="/findings">Open the findings inbox</Link>}>
-        <table className="table table--cards" data-testid="queue">
+        <table className="table table--cards table--wide" data-testid="queue">
           <thead>
             <tr>
               <th scope="col">Priority</th>

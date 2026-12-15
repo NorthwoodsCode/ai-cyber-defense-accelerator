@@ -164,3 +164,26 @@
   line-height: 1.4;
   overflow-x: auto;
 }
+
+/* Print: the report is one Letter page (spec: one page in Chromium). Lives here so it wins over the rules above. */
+@media print {
+  .report {
+    padding: 0;
+    border: 0;
+    box-shadow: none;
+  }
+
+  .report section + section {
+    margin-top: 0.6rem;
+    padding-top: 0.5rem;
+  }
+
+  .report h2 {
+    margin-bottom: 0.2rem;
+  }
+
+  .report p,
+  .report li {
+    margin-bottom: 0.2rem;
+  }
+}

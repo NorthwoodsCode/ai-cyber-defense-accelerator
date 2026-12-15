@@ -111,7 +111,7 @@ export function Findings() {
         {rows.length === 0 ? (
           <p className="muted">No observations match these filters. Clear a filter to see the rest.</p>
         ) : (
-          <table className="table table--cards" data-testid="findings">
+          <table className="table table--cards table--wide" data-testid="findings">
             <thead>
               <tr>
                 <th scope="col">Finding</th>

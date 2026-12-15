@@ -112,19 +112,34 @@
   margin-bottom: 1rem;
 }
 
-/* Pulse target (M3 wires it): a soft ring, off under reduced motion via the global rule. */
+/* Tour pulse (D-32): a ring that grows over ~240 ms, once every 1.2 s. Off under reduced motion via the global rule. */
 @keyframes pulse {
-  0%,
-  100% {
-    box-shadow: 0 0 0 0 rgb(15 118 110 / 0.45);
+  0% {
+    box-shadow: 0 0 0 0 rgb(15 118 110 / 0.55);
   }
-  50% {
-    box-shadow: 0 0 0 10px rgb(15 118 110 / 0);
+  20%,
+  100% {
+    box-shadow: 0 0 0 12px rgb(15 118 110 / 0);
   }
 }
 
-.pulse {
-  animation: pulse 1.2s ease-in-out infinite;
+.pulse,
+.pulse:disabled {
+  animation: pulse 1.2s ease-out infinite;
+  border-color: var(--accent);
+  color: var(--accent-ink);
+}
+
+/* New timeline entries land with a short rise (spec §4.5: 150–250 ms). */
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
 }
 
 /* Chips: icon + text + color, never color alone. Text wears the text ink; the icon wears the tone. */
@@ -320,7 +335,7 @@
   color: var(--muted);
 }
 
-/* Tables that become cards below 640 px (spec §4.5) */
+/* Tables that become cards when their column is narrower than a 640 px viewport allows (spec §4.5) */
 .table {
   width: 100%;
   border-collapse: collapse;
@@ -347,18 +362,27 @@
   margin: 0.2rem 0 0;
 }
 
+/* Inside a table a chip may wrap its label, so a column is never wider than its longest word. */
+.table .chip {
+  white-space: normal;
+  text-align: left;
+}
+
 .row--merged {
   color: var(--muted);
 }
 
 .caselink {
   display: inline-flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 0.4rem;
   font-weight: 600;
 }
 
-@media (max-width: 639px) {
+/* Keyed to the content column, not the viewport: in Explore the column is under 602 px exactly when
+   the viewport is under 640 px, and with the tour rail open at 1024-1279 px the column is narrow too. */
+@container page (max-width: 602px) {
   .table--cards thead {
     display: none;
   }
@@ -375,8 +399,8 @@
   .table--cards td {
     display: flex;
     flex-wrap: wrap;
-    justify-content: space-between;
-    gap: 0.25rem 1rem;
+    align-items: baseline;
+    gap: 0.25rem 0.5rem;
     border: 0;
     padding: 0.35rem 0;
   }
@@ -393,7 +417,50 @@
     min-width: 0;
   }
 
-  .table--cards td .action {
+  .table--cards td .action,
+  .table--cards td p {
+    flex: 1 1 100%;
+  }
+}
+
+/* Wide tables (six or more columns) stack sooner: under a 900 px content column. */
+@container page (max-width: 900px) {
+  .table--wide thead {
+    display: none;
+  }
+
+  .table--wide tr {
+    display: block;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 0.5rem 0.75rem;
+    margin-bottom: 0.75rem;
+    background: var(--surface);
+  }
+
+  .table--wide td {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.25rem 0.5rem;
+    border: 0;
+    padding: 0.35rem 0;
+  }
+
+  .table--wide td::before {
+    content: attr(data-label);
+    color: var(--muted);
+    font-weight: 600;
+    font-size: 0.8125rem;
+    flex: 0 0 7rem;
+  }
+
+  .table--wide td > * {
+    min-width: 0;
+  }
+
+  .table--wide td .action,
+  .table--wide td p {
     flex: 1 1 100%;
   }
 }
@@ -673,6 +740,10 @@ label.small {
 
 .timeline__item + .timeline__item {
   border-top: 1px solid var(--border);
+}
+
+.timeline__item {
+  animation: rise 200ms ease-out both;
 }
 
 .timeline__dot {

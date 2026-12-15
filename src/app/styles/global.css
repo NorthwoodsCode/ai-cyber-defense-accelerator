@@ -34,6 +34,8 @@
   --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   --nav-w: 232px;
   --tab-h: 68px;
+  --rail-w: 320px;
+  --rail-sheet: 17rem;
 }
 
 *,
@@ -422,35 +424,147 @@ p {
   color: var(--muted);
 }
 
-/* Guided bar and notice */
-.guided {
+/* Tour rail: side panel at 1024 px and wider, bottom sheet below (spec §4.3). */
+.rail {
+  background: var(--surface);
+  padding: 1rem 1.1rem 1.1rem;
   display: flex;
-  flex-wrap: wrap;
+  flex-direction: column;
+  gap: 0.6rem;
+}
+
+.rail__head {
+  display: flex;
+  justify-content: space-between;
   align-items: center;
-  gap: 0.75rem;
-  margin: 0.75rem clamp(1rem, 3vw, 2rem) 0;
-  padding: 0.6rem 1rem;
-  background: var(--accent-soft);
-  border: 1px solid #99f6e4;
-  border-radius: var(--radius);
-}
-
-.guided__icon {
-  width: 1.1rem;
-  height: 1.1rem;
-  color: var(--accent-ink);
-}
-
-.guided__text {
-  margin: 0;
-  flex: 1 1 14rem;
-}
-
-.guided__actions {
-  display: flex;
   gap: 0.5rem;
 }
 
+.rail__count {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-weight: 700;
+  color: var(--accent-ink);
+  font-variant-numeric: tabular-nums;
+}
+
+.rail__icon {
+  width: 1.1rem;
+  height: 1.1rem;
+}
+
+.rail__title {
+  font-size: 1.125rem;
+}
+
+.rail__narration {
+  margin: 0;
+}
+
+.rail__persona {
+  margin: 0;
+  font-size: 0.875rem;
+  color: var(--muted);
+}
+
+.rail__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 0.25rem;
+}
+
+.rail__actions--stack {
+  flex-direction: column;
+  align-items: stretch;
+}
+
+.rail__primary {
+  flex: 1 1 auto;
+}
+
+.rail__dots {
+  list-style: none;
+  margin: 0.25rem 0 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0;
+}
+
+.rail__dot {
+  appearance: none;
+  width: 1.5rem;
+  height: 1.5rem;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  border-radius: 50%;
+}
+
+.rail__dot::before {
+  content: '';
+  width: 0.7rem;
+  height: 0.7rem;
+  border-radius: 50%;
+  border: 2px solid var(--accent);
+  background: transparent;
+  transition: transform 150ms ease, background-color 150ms ease;
+}
+
+.rail__dot--done::before {
+  background: var(--accent);
+}
+
+.rail__dot[aria-current='step']::before {
+  background: var(--accent-ink);
+  border-color: var(--accent-ink);
+  transform: scale(1.35);
+}
+
+.rail__dot:disabled {
+  cursor: default;
+  opacity: 0.6;
+}
+
+@media (min-width: 1024px) {
+  .frame--guided {
+    grid-template-columns: var(--nav-w) minmax(0, 1fr) var(--rail-w);
+  }
+
+  .rail {
+    position: sticky;
+    top: 0;
+    align-self: start;
+    height: 100dvh;
+    overflow: auto;
+    border-left: 1px solid var(--border);
+  }
+}
+
+@media (max-width: 1023px) {
+  .rail {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: var(--tab-h);
+    z-index: 29;
+    max-height: var(--rail-sheet);
+    overflow: auto;
+    border-top: 1px solid var(--border);
+    box-shadow: 0 -8px 24px rgb(15 23 42 / 0.08);
+  }
+
+  .frame--guided .frame__main {
+    padding-bottom: calc(var(--tab-h) + var(--rail-sheet) + 0.5rem);
+  }
+}
+
+/* Notice */
 .notice {
   display: flex;
   align-items: center;
@@ -469,6 +583,7 @@ p {
   max-width: 64rem;
   margin: 0 auto;
   padding: clamp(1rem, 3vw, 2rem);
+  container: page / inline-size;
 }
 
 .page--wide {
@@ -531,7 +646,7 @@ p {
 
   .nav,
   .strip,
-  .guided,
+  .rail,
   .notice,
   .skip,
   .page__actions,
@@ -547,7 +662,9 @@ p {
     display: block;
   }
 
-  .frame__main {
+  /* The bottom-sheet padding (under 1024 px, which a printed page is) would push the report to a second page. */
+  .frame__main,
+  .frame--guided .frame__main {
     padding-bottom: 0;
   }
 
@@ -562,9 +679,35 @@ p {
     font-size: 10pt;
   }
 
+  @page {
+    margin: 10mm 12mm 14mm;
+  }
+
+  html {
+    font-size: 12px;
+  }
+
+  .masthead {
+    padding: 0 0 0.25rem;
+  }
+
   .page {
-    padding: 0 0 2rem;
+    padding: 0 0 1.5rem;
     max-width: none;
+  }
+
+  .page__head {
+    margin-bottom: 0.5rem;
+  }
+
+  .table th,
+  .table td {
+    padding: 0.2rem 0.4rem;
+  }
+
+  .facts {
+    gap: 0.3rem 1rem;
+    margin: 0.3rem 0;
   }
 
   .card,
