@@ -13,6 +13,11 @@ for (const file of readdirSync(dir).filter((name) => name.endsWith('.js')).sort(
   console.log(`${file.padEnd(32)} ${(gz / 1024).toFixed(1).padStart(7)} KB gzipped`)
 }
 
+for (const file of ['analytics.js', 'umami/script.js']) {
+  const gz = gzipSync(readFileSync(join('dist', file)), { level: 9 }).length
+  total += gz
+  console.log(`${file.padEnd(32)} ${(gz / 1024).toFixed(1).padStart(7)} KB gzipped`)
+}
 console.log(`${'total'.padEnd(32)} ${(total / 1024).toFixed(1).padStart(7)} KB gzipped (limit 200.0 KB)`)
 if (total > LIMIT_BYTES) {
   console.error('JavaScript budget exceeded')

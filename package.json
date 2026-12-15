@@ -13,7 +13,7 @@
     "preview": "vite preview --port 4173 --strictPort",
     "lint": "eslint .",
     "typecheck": "tsc -p .",
-    "test": "vitest run",
+    "test": "vitest run && node --test scripts/analytics.test.mjs",
     "test:e2e": "playwright test",
     "size": "node scripts/size.mjs",
     "lighthouse": "lighthouse http://localhost:4173/ai-cyber-defense-accelerator/ --preset=desktop --output=html --output=json --output-path=./lighthouse/report.html --chrome-flags=\"--headless=new\""

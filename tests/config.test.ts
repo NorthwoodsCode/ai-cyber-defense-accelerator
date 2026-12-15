@@ -18,10 +18,10 @@ describe('site constants (spec §5, §14)', () => {
     expect(SITE_URL.startsWith('https://')).toBe(true)
   })
 
-  it('CSP carries every spec §5 directive and nothing is loosened', () => {
+  it('CSP only allows the Umami collection path for connections, with local scripts', () => {
     const required = [
       "default-src 'self'",
-      "connect-src 'none'",
+      "connect-src https://gateway.umami.is/api/send",
       "img-src 'self' data:",
       "base-uri 'self'",
       "form-action 'none'",

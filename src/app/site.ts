@@ -15,7 +15,7 @@ export const SITE_DESCRIPTION =
 /** Spec §5. Injected into the production build only; the dev server needs a socket for hot reload. */
 export const CSP_DIRECTIVES = [
   "default-src 'self'",
-  "connect-src 'none'",
+  "connect-src https://gateway.umami.is/api/send",
   "img-src 'self' data:",
   "base-uri 'self'",
   "form-action 'none'",
