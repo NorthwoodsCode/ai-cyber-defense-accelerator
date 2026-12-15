@@ -2,7 +2,7 @@
 
 A guided, five-minute browser demonstration of how findings from AI-assisted code review and conventional security tools could become owned, approved and verified remediation work, and what an organization must have in place before it connects a real advanced AI security capability.
 
-**Status:** under construction. Milestone M0 (pipeline, CI and Pages deployment) and M1 (the domain layer: priority policy, duplicate correlation, lifecycle guards, scenario clock, metrics, capacity model, tour script, session rules) are complete and unit-tested. Milestone M2 adds all seven screens in Explore mode, the overview dashboard and the Guided-mode shell. The guided tour itself (M3) is next. The demo will be published at `https://northwoodscode.github.io/ai-cyber-defense-accelerator/` once the guided tour is complete and verified on the live site.
+**Status:** under construction. Milestones M0 (pipeline, CI and Pages deployment), M1 (the domain layer: priority policy, duplicate correlation, lifecycle guards, scenario clock, metrics, capacity model, tour script, session rules), M2 (all seven screens in Explore mode, the overview dashboard and the Guided-mode shell) and M3 (the eleven-step guided tour: rail, step runner, Back and step dots, keyboard control, finale, print pass; browser tests E01–E06) are complete. The showcase pass (M4: README, link preview, Lighthouse scores, live verification) is next. The demo will be published at `https://northwoodscode.github.io/ai-cyber-defense-accelerator/` once that verification is done.
 
 > Independent demonstration • Fictional data • No live AI or enterprise connection
 
@@ -16,7 +16,7 @@ A guided, five-minute browser demonstration of how findings from AI-assisted cod
 
 ## Real, simulated, proposed
 
-As designed. The "real" column exists as tested domain code from milestone M1; the screens that show it arrive in M2.
+As designed. The "real" column is tested domain code from milestone M1, shown on the screens built in M2 and walked by the guided tour from M3.
 
 | Real in this demo | Simulated | Proposed, not built |
 |---|---|---|
