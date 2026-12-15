@@ -4,7 +4,7 @@ Static showcase for GitHub Pages. Spec: docs/build-spec.md. The spec wins over t
 
 ## Hard rules
 - Fictional data only. Never add a real organization, person, system, salary or secret.
-- No network calls at runtime. No backend, API, model call, scanner or connector.
+- No network calls from the simulation. The public site permits one optional Umami pageview per load to https://gateway.umami.is/api/send. No model call, scanner or enterprise connector.
 - Build only spec §2.1. Items in §2.2 are out of scope; ask before adding any.
 - Label everything simulated as simulated.
 - No dangerouslySetInnerHTML, eval, lazy routes or dynamic imports.

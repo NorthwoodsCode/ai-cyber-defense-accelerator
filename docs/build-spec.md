@@ -72,7 +72,7 @@ Show, in under five minutes and without a presenter, how findings from AI-assist
 ## 3. Hard boundaries
 
 - Fictional data only. No real organization, employee, customer, system, domain, log, secret or source code.
-- No network requests after static assets load, other than links the viewer clicks.
+- The public site sends one optional pageview per page load to Umami. Demo actions, case details and route changes stay local.
 - No model calls, no claims of Mythos access, no output presented as real AI findings.
 - No scanning, probing, exploit content, credential handling or automated remediation.
 - Simulated actors, actions and results are labeled as simulated wherever they appear.
@@ -138,7 +138,7 @@ Show, in under five minutes and without a presenter, how findings from AI-assist
 - **Session persistence:** `sessionStorage` key `acda.v2` holds `{ schema: 2, events, mode, tourStep, actingPersonaId, valueInputs }`. It exists to survive an accidental refresh. A new tab or visitor starts at the seed. On restore, replay through `apply()`; on any parse error, schema mismatch or rejected event, discard it, start at the seed and show a one-line notice. The key is namespaced because every project site on one `github.io` host shares an origin.
 - **Time:** scenario times render from UTC as `Day N · HH:MM`. Never use the viewer's timezone or show calendar dates.
 - **Content safety:** render all text as React text nodes. No `dangerouslySetInnerHTML`, no `eval`.
-- **CSP:** add a `<meta http-equiv="Content-Security-Policy">` starting from `default-src 'self'; connect-src 'none'; img-src 'self' data:; base-uri 'self'; form-action 'none'`. Inject it into the production build only, because the dev server's hot reload needs a socket connection. Loosen a directive only if the production build needs it, and record why. Test E01 is the proof.
+- **CSP:** add a `<meta http-equiv="Content-Security-Policy">` starting from `default-src 'self'; connect-src https://gateway.umami.is/api/send; img-src 'self' data:; base-uri 'self'; form-action 'none'`. Inject it into the production build only, because the dev server's hot reload needs a socket connection. The exact collection URL is the sole connection exception for aggregate pageviews. All script files are served locally. No click tracking, session replay or case data is permitted. Test E01 is the proof.
 
 ```text
 scenario.json ──► replay(seed, events) ──► AppState ──► selectors/metrics ──► screens
@@ -601,7 +601,7 @@ Static showcase for GitHub Pages. Spec: docs/build-spec.md. The spec wins over t
 
 ## Hard rules
 - Fictional data only. Never add a real organization, person, system, salary or secret.
-- No network calls at runtime. No backend, API, model call, scanner or connector.
+- No network calls from the simulation. The public site permits one optional Umami pageview per load to https://gateway.umami.is/api/send. No model call, scanner or enterprise connector.
 - Build only spec §2.1. Items in §2.2 are out of scope; ask before adding any.
 - Label everything simulated as simulated.
 - No dangerouslySetInnerHTML, eval, lazy routes or dynamic imports.

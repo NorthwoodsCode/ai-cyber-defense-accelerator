@@ -41,6 +41,7 @@ export function App() {
                   Independent portfolio project. Fictional organization, fictional data. Not affiliated with, endorsed by,
                   or an assessment of any real organization. Not affiliated with Anthropic.
                 </p>
+                <p>Umami counts pageviews without cookies. Demo actions and case details stay in this tab.</p>
                 <p>
                   <a href={REPO_URL} rel="noopener noreferrer">
                     Source on GitHub

@@ -102,7 +102,7 @@ export function About() {
       <Section title="Architecture" id="architecture">
         <p>
           Event-sourced state: <code>state = replay(seed, events)</code>. Every change goes through <code>apply(state, command)</code>, which rejects with a reason and never mutates. One
-          bundle, no lazy routes, no runtime network. React never mutates domain state; <code>src/domain/</code> imports nothing from React or the DOM.
+          bundle for all routes. The simulation runs offline after loading. React never mutates domain state; <code>src/domain/</code> imports nothing from React or the DOM.
         </p>
         <pre className="diagram" tabIndex={0} role="region" aria-label="Architecture diagram: scenario data is replayed through apply into app state, selectors derive the screens, the tour script and explore controls both send commands, and the event log feeds the timeline and session storage">
           {ARCHITECTURE}
@@ -112,7 +112,7 @@ export function About() {
       <Section title="Limitations and hard boundaries" id="limitations">
         <ul className="plain">
           <li>Fictional data only. No real organization, employee, customer, system, domain, log, secret or source code.</li>
-          <li>No network requests after static assets load, other than links the viewer clicks.</li>
+          <li>The public site sends one optional pageview per page load to Umami. Demo actions, case details and route changes stay local.</li>
           <li>No model calls, no claims of Mythos access, no output presented as real AI findings.</li>
           <li>No scanning, probing, exploit content, credential handling or automated remediation.</li>
           <li>Simulated actors, actions and results are labeled as simulated wherever they appear.</li>
