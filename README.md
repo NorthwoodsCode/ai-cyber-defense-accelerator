@@ -59,7 +59,7 @@ flowchart LR
   | 100 | 100 | 100 | 91 |
 
   The same run against the live URL four minutes later gave the same four scores. The one failing SEO audit is `robots.txt`, and both reports give the same reason: `Fetch of robots.txt failed: ... CSP violation`. Lighthouse fetches `/robots.txt` from inside the page, and the page's Content-Security-Policy allows no connection except the analytics endpoint, so the fetch is blocked by design. (The host root, which this project site does not control, has no `robots.txt` either; the project path returns 404.) Lighthouse 13 also scores an "agentic browsing" category (`llms.txt`, an ARD manifest); it is not a target and scored 50.
-- **Live checks.** After each deploy, an automated Chromium run has opened the live URL and completed the whole tour, in both colour themes since the dark theme landed. The owner's own walk-through from a phone and a laptop is still pending (see Limitations).
+- **Live checks.** After each deploy, an automated Chromium run has opened the live URL and completed the whole tour, in both colour themes since the dark theme landed. The owner completed the tour on the live URL from a phone and a laptop on 2026-12-14.
 
 ## Jump to a step
 
@@ -94,7 +94,7 @@ The locally served [Umami tracker](https://cloud.umami.is/script.js) is an unmod
 
 ## Limitations
 
-Fictional data. Simulated actions. No live AI. Not an assessment of any organization. Not affiliated with Anthropic. Role simulation is not access control, and the event log is not an audit trail (see [SECURITY.md](SECURITY.md)). The page works offline once loaded (browser test E03); a reload while offline is not supported. The showcase milestone's last gate, the owner completing the tour on the live URL from a phone and a laptop, has not happened yet; every deploy has been checked by an automated browser walk of the full tour instead.
+Fictional data. Simulated actions. No live AI. Not an assessment of any organization. Not affiliated with Anthropic. Role simulation is not access control, and the event log is not an audit trail (see [SECURITY.md](SECURITY.md)). The page works offline once loaded (browser test E03); a reload while offline is not supported.
 
 ## License
 
