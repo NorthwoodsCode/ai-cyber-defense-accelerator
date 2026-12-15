@@ -1,7 +1,7 @@
 import AxeBuilder from '@axe-core/playwright'
 import { expect, test } from '@playwright/test'
 import { GUIDED_HINT, TIMELINE_NOTE } from '../src/app/text'
-import { actAs, expectBlocked, expectEveryDisabledActionExplained, openCaseByHand, settleAnimations, statusChip, watchNetwork } from './helpers'
+import { actAs, expectBlocked, expectEveryDisabledActionExplained, openCaseByHand, rail, settleAnimations, statusChip, watchNetwork } from './helpers'
 
 const guidedBar = (page: Parameters<typeof actAs>[0]) => page.getByRole('region', { name: 'Guided demo' })
 
@@ -49,19 +49,62 @@ test('E04b: axe reports no serious or critical issue on any route', async ({ pag
   const caseId = await openCaseByHand(page)
   const routes = ['/', '/findings', '/cases', `/cases/${caseId}`, '/cases/C-999', '/readiness', '/value', '/report', '/about', '/no-such-route', '/cases/C-001?tour=4']
   const problems: string[] = []
-  for (const route of routes) {
-    await page.goto(`./#${route}`)
-    await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
-    // Under motion the timeline entries fade in; a slow runner once caught the timestamps mid-fade as a contrast failure.
-    await settleAnimations(page)
-    const results = await new AxeBuilder({ page }).analyze()
-    for (const v of results.violations) {
-      if (v.impact === 'serious' || v.impact === 'critical') {
-        problems.push(`${route}: ${v.id} (${v.impact}) ${v.nodes.map((n) => n.target.join(' ')).join(' | ')}`)
+  // Every route in the light theme, then again in the dark theme (D-43): the stored choice is read before the first render.
+  for (const theme of ['light', 'dark'] as const) {
+    if (theme === 'dark') {
+      // Hash routes are same-document navigations, so the init script needs one fresh document to take effect.
+      await page.addInitScript(() => localStorage.setItem('acda.theme', 'dark'))
+      await page.reload()
+    }
+    for (const route of routes) {
+      await page.goto(`./#${route}`)
+      await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
+      await expect(page.locator('html')).toHaveAttribute('data-theme', theme)
+      // Under motion the timeline entries fade in; a slow runner once caught the timestamps mid-fade as a contrast failure.
+      await settleAnimations(page)
+      const results = await new AxeBuilder({ page }).analyze()
+      for (const v of results.violations) {
+        if (v.impact === 'serious' || v.impact === 'critical') {
+          problems.push(`${theme} ${route}: ${v.id} (${v.impact}) ${v.nodes.map((n) => n.target.join(' ')).join(' | ')}`)
+        }
       }
     }
   }
   expect(problems).toEqual([])
+})
+
+test('the theme switch follows the system until pressed, then keeps the choice across reloads and modes (D-43)', async ({ page }) => {
+  await page.emulateMedia({ colorScheme: 'dark' })
+  await page.goto('./#/')
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark')
+  const toggle = page.getByTestId('theme-toggle')
+  await expect(toggle).toHaveAttribute('aria-pressed', 'true')
+
+  await page.emulateMedia({ colorScheme: 'light' })
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'light')
+  await expect(toggle).toHaveAttribute('aria-pressed', 'false')
+
+  await toggle.click()
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark')
+  await expect(toggle).toHaveAttribute('aria-pressed', 'true')
+  await page.emulateMedia({ colorScheme: 'light' })
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark')
+
+  await page.reload()
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark')
+  await expect(page.getByTestId('theme-toggle')).toHaveAttribute('aria-pressed', 'true')
+
+  // Guided mode leaves the switch alone, and a Reset does not touch the choice.
+  await page.goto('./#/?tour=3')
+  await expect(rail(page)).toHaveAttribute('data-tour-step', '3')
+  await expect(page.getByTestId('theme-toggle')).toBeEnabled()
+  await page.getByTestId('theme-toggle').click()
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'light')
+  await page.getByTestId('reset-demo').click()
+  await page.getByRole('dialog').getByRole('button', { name: 'Reset', exact: true }).click()
+  await expect(page.getByTestId('mode')).toHaveText('Explore')
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'light')
+  expect(await page.evaluate(() => localStorage.getItem('acda.theme'))).toBe('light')
 })
 
 test('every §7.3 control works by hand with the right persona, and every rejection shows its reason', async ({ page }) => {

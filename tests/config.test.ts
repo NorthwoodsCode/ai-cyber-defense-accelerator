@@ -1,4 +1,5 @@
 import { readFileSync } from 'node:fs'
+import { THEME_KEY } from '../src/app/theme'
 import { describe, expect, it } from 'vitest'
 import { CSP, CSP_DIRECTIVES, SITE_BASE, SITE_DESCRIPTION, SITE_TITLE, SITE_URL } from '../src/app/site'
 
@@ -38,5 +39,13 @@ describe('site constants (spec §5, §14)', () => {
     const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8')
     expect(html).toContain(`<title>${SITE_TITLE}</title>`)
     expect(html).toContain(`<meta name="description" content="${SITE_DESCRIPTION}" />`)
+  })
+
+  it('the pre-paint theme script in public/ reads the same key as the theme module and is loaded by index.html', () => {
+    const script = readFileSync(new URL('../public/theme-init.js', import.meta.url), 'utf8')
+    const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8')
+    expect(script).toContain(`localStorage.getItem('${THEME_KEY}')`)
+    expect(script).toContain('prefers-color-scheme: dark')
+    expect(html).toContain('<script src="%BASE_URL%theme-init.js"></script>')
   })
 })

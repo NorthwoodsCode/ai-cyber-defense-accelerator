@@ -242,6 +242,15 @@ test('E05: print hides navigation and the rail, keeps the banner as a footer lin
   const pages = (pdf.toString('latin1').match(/\/Type\s*\/Page(?!s)/g) ?? []).length
   expect(pages).toBe(1)
   await page.emulateMedia({ media: null })
+
+  // With the dark theme chosen, print still uses the light tokens (D-43): white page, dark text.
+  await page.getByTestId('theme-toggle').click()
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark')
+  await page.emulateMedia({ media: 'print' })
+  expect(await page.evaluate(() => [getComputedStyle(document.body).backgroundColor, getComputedStyle(document.body).color])).toEqual(['rgb(255, 255, 255)', 'rgb(17, 17, 17)'])
+  const darkPdf = await page.pdf({ format: 'Letter', printBackground: true })
+  expect((darkPdf.toString('latin1').match(/\/Type\s*\/Page(?!s)/g) ?? []).length).toBe(1)
+  await page.emulateMedia({ media: null })
 })
 
 const ROUTES = ['/', '/findings', '/cases', '/cases/C-999', '/readiness', '/value', '/report', '/about', '/no-such-route']
