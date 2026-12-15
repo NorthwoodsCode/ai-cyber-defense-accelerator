@@ -7,6 +7,9 @@ export const SITE_URL = 'https://northwoodscode.github.io/ai-cyber-defense-accel
 
 export const REPO_URL = 'https://github.com/NorthwoodsCode/ai-cyber-defense-accelerator'
 
+/** Link preview image (spec §15, D-12): a 1200×630 screenshot written by `npm run og`. Absolute, so mail and chat clients can fetch it. */
+export const OG_IMAGE_URL = `${SITE_URL}og-image.png`
+
 export const SITE_TITLE = 'AI Cyber Defense Accelerator — demo edition'
 
 export const SITE_DESCRIPTION =

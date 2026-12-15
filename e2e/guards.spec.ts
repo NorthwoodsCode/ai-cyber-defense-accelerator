@@ -1,5 +1,6 @@
 import AxeBuilder from '@axe-core/playwright'
 import { expect, test } from '@playwright/test'
+import { OG_IMAGE_URL } from '../src/app/site'
 import { GUIDED_HINT, TIMELINE_NOTE } from '../src/app/text'
 import { actAs, expectBlocked, expectEveryDisabledActionExplained, openCaseByHand, rail, settleAnimations, statusChip, watchNetwork } from './helpers'
 
@@ -247,4 +248,18 @@ test('Reset demo confirms in a dialog, then returns the seed on the overview (D-
   await page.goto('./#/findings')
   await expect(page.getByTestId('duplicate-suggestion')).toHaveCount(1)
   await expect(page.getByTestId('open-case-F01')).toBeVisible()
+})
+
+test('the built page advertises the link-preview image with absolute URLs, and the image is served at 1200×630 (spec §15, D-12)', async ({ page }) => {
+  await page.goto('./')
+  expect(OG_IMAGE_URL.startsWith('https://')).toBe(true)
+  await expect(page.locator('meta[property="og:image"]')).toHaveAttribute('content', OG_IMAGE_URL)
+  await expect(page.locator('meta[name="twitter:image"]')).toHaveAttribute('content', OG_IMAGE_URL)
+  await expect(page.locator('meta[name="twitter:card"]')).toHaveAttribute('content', 'summary_large_image')
+  // The advertised URL is the live site's; the preview serves the same file under the same base path.
+  const response = await page.request.get(new URL('og-image.png', page.url()).href)
+  expect(response.status()).toBe(200)
+  expect(response.headers()['content-type']).toContain('image/png')
+  const body = await response.body()
+  expect([body.readUInt32BE(16), body.readUInt32BE(20)]).toEqual([1200, 630])
 })
