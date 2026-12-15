@@ -156,3 +156,15 @@ export async function runTour(page: Page, afterStep?: (n: number) => Promise<voi
 export function kpiValue(page: Page, testId: string) {
   return page.getByTestId(testId).locator('.visually-hidden')
 }
+
+/** Waits for every finite CSS animation and transition to finish, so an audit sees the settled page, not a fade. */
+export async function settleAnimations(page: Page): Promise<void> {
+  await page.evaluate(() =>
+    Promise.all(
+      document
+        .getAnimations()
+        .filter((a) => a.effect?.getTiming().iterations !== Infinity)
+        .map((a) => a.finished.then(() => undefined, () => undefined)),
+    ),
+  )
+}

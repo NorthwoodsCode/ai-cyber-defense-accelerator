@@ -1,7 +1,7 @@
 import AxeBuilder from '@axe-core/playwright'
 import { expect, test } from '@playwright/test'
 import { GUIDED_HINT, TIMELINE_NOTE } from '../src/app/text'
-import { actAs, expectBlocked, expectEveryDisabledActionExplained, openCaseByHand, statusChip, watchNetwork } from './helpers'
+import { actAs, expectBlocked, expectEveryDisabledActionExplained, openCaseByHand, settleAnimations, statusChip, watchNetwork } from './helpers'
 
 const guidedBar = (page: Parameters<typeof actAs>[0]) => page.getByRole('region', { name: 'Guided demo' })
 
@@ -52,6 +52,8 @@ test('E04b: axe reports no serious or critical issue on any route', async ({ pag
   for (const route of routes) {
     await page.goto(`./#${route}`)
     await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
+    // Under motion the timeline entries fade in; a slow runner once caught the timestamps mid-fade as a contrast failure.
+    await settleAnimations(page)
     const results = await new AxeBuilder({ page }).analyze()
     for (const v of results.violations) {
       if (v.impact === 'serious' || v.impact === 'critical') {
