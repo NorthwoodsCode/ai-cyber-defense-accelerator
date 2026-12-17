@@ -1,6 +1,7 @@
 import { CircleCheck, CircleX, ClipboardCheck, FlaskConical, Timer, UserCheck, Wrench } from 'lucide-react'
 import { useState } from 'react'
 import { useParams } from 'react-router'
+import { caseAnswer } from '../../app/caseQuestion'
 import { useStore } from '../../app/useStore'
 import { ActionButton } from '../../components/ActionButton'
 import { Chip, PriorityChip, SeverityChip, SourceChip, StatusChip } from '../../components/Chip'
@@ -66,6 +67,7 @@ function Workbench({ c }: { c: RemediationCase }) {
   const closure = timeToClosure(c, state.events)
   const late = closedAfterDue(c)
   const example = c.plan ? PLAN_V2 : PLAN_V1
+  const asked = caseAnswer(c)
 
   return (
     <Page
@@ -83,6 +85,23 @@ function Workbench({ c }: { c: RemediationCase }) {
           {shownError}
         </p>
       )}
+
+      <section className="question" aria-labelledby="question-title" data-testid="case-question">
+        <h2 className="question__label" id="question-title">
+          The question this case answers
+        </h2>
+        <p className="question__text">{finding.question}</p>
+        <dl className="question__lines">
+          <div>
+            <dt>Answer so far</dt>
+            <dd data-testid="case-answer">{asked.answer}</dd>
+          </div>
+          <div>
+            <dt>Next</dt>
+            <dd data-testid="case-next">{asked.next}</dd>
+          </div>
+        </dl>
+      </section>
 
       <div className="grid grid--2">
         <Section title="Asset and business context" id="context">
