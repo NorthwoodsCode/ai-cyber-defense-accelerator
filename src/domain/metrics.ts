@@ -118,6 +118,34 @@ export function closedAfterDue(c: RemediationCase): number | null {
   return diffMinutes(c.closedAt, c.dueAt)
 }
 
+export interface ClosureOutcomes {
+  /** Verified-closed cases with both a target and a closing time. */
+  eligible: number
+  /** Closed after the target. */
+  late: number
+  /** Closed on or before the target. */
+  onTime: number
+  /** Verified-closed without a target or a closing time, so lateness has no meaning. */
+  excluded: number
+}
+
+/** Closed late, shown as `late of eligible` (D-48). On time means on or before the target. */
+export function closureOutcomes(state: AppState): ClosureOutcomes {
+  const out: ClosureOutcomes = { eligible: 0, late: 0, onTime: 0, excluded: 0 }
+  for (const c of state.cases) {
+    if (c.status !== 'verified-closed') continue
+    const late = closedAfterDue(c)
+    if (late === null) {
+      out.excluded += 1
+      continue
+    }
+    out.eligible += 1
+    if (late > 0) out.late += 1
+    else out.onTime += 1
+  }
+  return out
+}
+
 export function recentActivity(state: AppState, limit: number): DomainEvent[] {
   return state.events.slice(-limit).reverse()
 }

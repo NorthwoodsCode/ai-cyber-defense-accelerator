@@ -360,6 +360,10 @@
 
 .kpi__footer {
   min-height: 1.5rem;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.35rem;
 }
 
 .kpi__hint {

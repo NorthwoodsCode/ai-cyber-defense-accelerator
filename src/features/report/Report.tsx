@@ -1,11 +1,11 @@
 import { Printer } from 'lucide-react'
-import { formatHours, formatMoney, formatNumber, formatPercent } from '../../app/format'
+import { formatHours, formatMoney, formatNumber, formatOf, formatPercent } from '../../app/format'
 import { useStore } from '../../app/useStore'
 import { Page } from '../../components/Page'
 import { SourceLinks } from '../../components/SourceLink'
 import { formatDuration } from '../../domain/clock'
 import {
-  actionableCount, awaitingApproval, closedAfterDue, overdueCount, sourceObservations, timeToClosure, verificationFailures, verifiedFixes,
+  actionableCount, awaitingApproval, closedAfterDue, closureOutcomes, overdueCount, sourceObservations, timeToClosure, verificationFailures, verifiedFixes,
 } from '../../domain/metrics'
 import { READINESS } from '../../domain/readiness'
 import { computeValue, PRESET_LABELS, presetMatching } from '../../domain/value'
@@ -18,6 +18,7 @@ export function Report() {
   const capacity = computeValue(valueInputs)
   const preset = presetMatching(valueInputs)
   const closed = state.cases.filter((c) => c.status === 'verified-closed')
+  const closures = closureOutcomes(state)
   const requirements = READINESS.requirements.filter((r) => FIRST_TO_EVIDENCE.includes(r.id))
 
   return (
@@ -67,6 +68,10 @@ export function Report() {
             <div>
               <dt>Overdue</dt>
               <dd>{formatNumber(overdueCount(state))}</dd>
+            </div>
+            <div>
+              <dt>Closed late</dt>
+              <dd data-testid="report-closed-late">{closures.eligible === 0 ? 'No verified closures yet' : formatOf(closures.late, closures.eligible)}</dd>
             </div>
             <div>
               <dt>Time to verified closure</dt>
