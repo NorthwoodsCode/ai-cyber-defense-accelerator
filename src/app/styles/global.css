@@ -615,6 +615,8 @@ p {
     height: 100dvh;
     overflow: auto;
     border-left: 1px solid var(--border);
+    /* Above the spotlight layer, so the dim never covers the rail. */
+    z-index: 28;
   }
 }
 
@@ -633,6 +635,347 @@ p {
 
   .frame--guided .frame__main {
     padding-bottom: calc(var(--tab-h) + var(--rail-sheet) + 0.5rem);
+  }
+}
+
+/* Spotlight layer (D-47): a fixed, inert cutout that glides to the step's target. The page stays clickable; the
+   dim is a shadow around the hole, so the target keeps its contrast. Nothing here is focusable or announced. */
+.spotlight {
+  position: fixed;
+  z-index: 20;
+  pointer-events: none;
+  border: 3px solid var(--accent);
+  border-radius: var(--radius);
+  box-shadow:
+    0 0 0 3px var(--accent-ring),
+    0 0 24px 4px color-mix(in srgb, var(--accent) 30%, transparent);
+}
+
+.spotlight::after {
+  content: '';
+  position: absolute;
+  inset: -3px;
+  border-radius: inherit;
+  pointer-events: none;
+}
+
+.spotlight--dim {
+  box-shadow:
+    0 0 0 3px var(--accent-ring),
+    0 0 24px 4px color-mix(in srgb, var(--accent) 30%, transparent),
+    0 0 0 200vmax rgb(0 0 0 / 0.35);
+}
+
+.spotlight--critical {
+  border-color: var(--tone-critical);
+}
+
+/* The finale widens the cutout to the page and lets it go; without motion it is simply gone. */
+.spotlight--finale {
+  opacity: 0;
+}
+
+/* The target is wholly outside the viewport: nothing to frame until it scrolls back. */
+.spotlight--off {
+  visibility: hidden;
+}
+
+.connector {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 20;
+  pointer-events: none;
+  overflow: visible;
+}
+
+.connector__path {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 1.5;
+  stroke-linecap: round;
+}
+
+.connector__dot {
+  fill: var(--accent);
+}
+
+/* Rail additions (D-47): what changed, the event log, the progress track, the switches, the finale figures. */
+.rail__strip {
+  list-style: none;
+  margin: 0;
+  padding: 0.5rem 0.75rem;
+  display: grid;
+  gap: 0.3rem;
+  background: var(--surface-2);
+  border-radius: var(--radius-sm);
+  font-size: 0.875rem;
+}
+
+.rail__strip li {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 0.75rem;
+}
+
+.rail__delta {
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.rail__delta-from {
+  color: var(--muted);
+  font-weight: 500;
+}
+
+.rail__delta-arrow {
+  color: var(--muted);
+  margin: 0 0.3rem;
+}
+
+.rail__log {
+  padding: 0 0 0 0.6rem;
+  border-left: 2px solid var(--border);
+  font-size: 0.8125rem;
+  color: var(--muted);
+}
+
+.rail__log ol {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.2rem;
+}
+
+.rail__log time {
+  font-variant-numeric: tabular-nums;
+  color: var(--text);
+}
+
+.rail__track {
+  height: 4px;
+  border-radius: 999px;
+  background: var(--surface-2);
+  overflow: hidden;
+  margin-top: 0.25rem;
+}
+
+.rail__track-fill {
+  display: block;
+  height: 100%;
+  width: 100%;
+  background: var(--accent);
+  transform-origin: left;
+}
+
+.rail__switch-note {
+  flex-basis: 100%;
+  margin: 0;
+}
+
+.rail__switches {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.switch[aria-checked='true'] {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+  color: var(--accent-ink);
+}
+
+.rail__stats {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.5rem;
+}
+
+.rail__stat {
+  background: var(--surface-2);
+  border-radius: var(--radius-sm);
+  padding: 0.5rem 0.65rem;
+  min-width: 0;
+}
+
+.rail__stat-value {
+  display: block;
+  font-size: 1.25rem;
+  font-weight: 700;
+  line-height: 1.15;
+  overflow-wrap: anywhere;
+}
+
+.rail__stat-label {
+  display: block;
+  font-size: 0.75rem;
+  color: var(--muted);
+}
+
+.rail__labels {
+  margin: 0;
+}
+
+/* The bottom sheet is short: the primary button stays near the top, the log and the connector stay off. */
+@media (max-width: 1023px) {
+  .rail__log,
+  .connector {
+    display: none;
+  }
+
+  .rail__actions {
+    order: 1;
+  }
+
+  .rail__strip {
+    order: 2;
+  }
+
+  .rail__track,
+  .rail__dots {
+    order: 3;
+  }
+
+  .rail__switches {
+    order: 4;
+  }
+}
+
+/* Tour-only motion (D-47): one-shot, off under reduced motion and when the rail's Motion switch is off. The rules
+   below only ever add movement, so every end state is the default above. */
+@media (prefers-reduced-motion: no-preference) {
+  html:not([data-tour-motion='off']) .spotlight {
+    transition:
+      top 450ms cubic-bezier(0.22, 1, 0.36, 1),
+      left 450ms cubic-bezier(0.22, 1, 0.36, 1),
+      width 450ms cubic-bezier(0.22, 1, 0.36, 1),
+      height 450ms cubic-bezier(0.22, 1, 0.36, 1),
+      border-color 300ms ease;
+    animation: spotlight-glide 450ms ease-out both;
+  }
+
+  /* While the page scrolls the ring follows its target frame by frame; the glide is for moving between targets. */
+  html:not([data-tour-motion='off']) .spotlight--tracking {
+    transition: none;
+  }
+
+  html:not([data-tour-motion='off']) .spotlight--critical::after {
+    animation: spotlight-beat 700ms ease-in-out 1;
+  }
+
+  html:not([data-tour-motion='off']) .spotlight--finale {
+    animation: finale-fade 900ms ease both;
+  }
+
+  html:not([data-tour-motion='off']) .connector__path {
+    stroke-dasharray: 1;
+    stroke-dashoffset: 1;
+    animation: connector-draw 350ms ease-out 450ms both;
+  }
+
+  html:not([data-tour-motion='off']) .rail {
+    transition:
+      opacity 320ms ease,
+      translate 320ms ease;
+  }
+
+  @starting-style {
+    html:not([data-tour-motion='off']) .rail {
+      opacity: 0;
+      translate: 0 16px;
+    }
+  }
+
+  html:not([data-tour-motion='off']) .rail > * {
+    animation: rise 320ms ease-out both;
+  }
+
+  html:not([data-tour-motion='off']) .rail > :nth-child(2) {
+    animation-delay: 40ms;
+  }
+
+  html:not([data-tour-motion='off']) .rail > :nth-child(3) {
+    animation-delay: 80ms;
+  }
+
+  html:not([data-tour-motion='off']) .rail > :nth-child(n + 4) {
+    animation-delay: 120ms;
+  }
+
+  html:not([data-tour-motion='off']) .rail__track-fill {
+    transition: transform 250ms ease;
+  }
+
+  html:not([data-tour-motion='off']) .rail__log li {
+    animation: rise 240ms ease-out both;
+  }
+
+  html:not([data-tour-motion='off']) .rail__stat {
+    animation: rise 320ms ease-out both;
+  }
+
+  html:not([data-tour-motion='off']) .rail__stat:nth-child(2) {
+    animation-delay: 120ms;
+  }
+
+  html:not([data-tour-motion='off']) .rail__stat:nth-child(3) {
+    animation-delay: 240ms;
+  }
+
+  html:not([data-tour-motion='off']) .rail__stat:nth-child(4) {
+    animation-delay: 360ms;
+  }
+
+  html:not([data-tour-motion='off']) .rail__stat:nth-child(5) {
+    animation-delay: 480ms;
+  }
+}
+
+@keyframes spotlight-glide {
+  from {
+    opacity: 0;
+    transform: scale(1.03);
+  }
+
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes spotlight-beat {
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 transparent;
+  }
+
+  50% {
+    box-shadow:
+      0 0 0 6px color-mix(in srgb, var(--tone-critical) 50%, transparent),
+      0 0 36px 10px color-mix(in srgb, var(--tone-critical) 45%, transparent);
+  }
+}
+
+@keyframes finale-fade {
+  from {
+    opacity: 1;
+  }
+
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes connector-draw {
+  to {
+    stroke-dashoffset: 0;
   }
 }
 
@@ -719,6 +1062,8 @@ p {
   .nav,
   .strip,
   .rail,
+  .spotlight,
+  .connector,
   .theme-toggle,
   .notice,
   .skip,

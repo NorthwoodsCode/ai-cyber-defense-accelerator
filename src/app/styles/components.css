@@ -112,7 +112,8 @@
   margin-bottom: 1rem;
 }
 
-/* Tour pulse (D-32): a ring that grows over ~240 ms, once every 1.2 s. Off under reduced motion via the global rule. */
+/* Tour pulse (D-32): a ring that grows over ~240 ms, once every 1.2 s, three times (D-47, WCAG 2.2.2), then it rests
+   as a solid ring. Off under reduced motion via the global rule, where the solid ring is all there is. */
 @keyframes pulse {
   0% {
     box-shadow: 0 0 0 0 var(--accent-ring);
@@ -125,9 +126,40 @@
 
 .pulse,
 .pulse:disabled {
-  animation: pulse 1.2s ease-out infinite;
+  animation: pulse 1.2s ease-out 3;
+  box-shadow: 0 0 0 3px var(--accent-ring);
   border-color: var(--accent);
   color: var(--accent-ink);
+}
+
+/* Pipeline sweep (D-47): when step 8 lands on the overview, the arrows draw themselves once, left to right. */
+@keyframes sweep {
+  from {
+    stroke-dashoffset: 1;
+  }
+
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html:not([data-tour-motion='off']) [data-tour-sweep='true'] .flow__arrow {
+    stroke-dasharray: 1;
+    animation: sweep 900ms ease-out both;
+  }
+
+  html:not([data-tour-motion='off']) [data-tour-sweep='true'] .flow__stage:nth-child(2) .flow__arrow {
+    animation-delay: 150ms;
+  }
+
+  html:not([data-tour-motion='off']) [data-tour-sweep='true'] .flow__stage:nth-child(3) .flow__arrow {
+    animation-delay: 300ms;
+  }
+
+  html:not([data-tour-motion='off']) [data-tour-sweep='true'] .flow__stage:nth-child(4) .flow__arrow {
+    animation-delay: 450ms;
+  }
 }
 
 /* New timeline entries land with a short rise (spec §4.5: 150–250 ms). */

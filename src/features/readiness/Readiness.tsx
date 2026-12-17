@@ -50,6 +50,7 @@ export function Readiness() {
       <Section
         title="Provider requirements, Defense Access"
         id="requirements"
+        tourTarget="requirements"
         aside={example ? <Chip tone="warning" icon={Eye} label="Fictional example shown" size="sm" /> : <span className="muted">Fictional organization: nothing assessed</span>}
       >
         <p className="muted small">

@@ -19,7 +19,7 @@ import { computeValue } from '../../domain/value'
 
 /** The showcase dashboard (D-27). Every figure comes from metrics.ts or value.ts. */
 export function Overview() {
-  const { state, valueInputs, hasExploreEvents, startGuided } = useStore()
+  const { state, valueInputs, hasExploreEvents, startGuided, guided, tourStep, stepDone } = useStore()
   const navigate = useNavigate()
   const [confirmStart, setConfirmStart] = useState(false)
 
@@ -97,8 +97,8 @@ export function Overview() {
         />
       </section>
 
-      <Section title="Pipeline" id="pipeline" aside={<span className="muted">observed → actionable → owned → approved → verified</span>}>
-        <PipelineFlow counts={pipeline} />
+      <Section title="Pipeline" id="pipeline" tourTarget="pipeline" aside={<span className="muted">observed → actionable → owned → approved → verified</span>}>
+        <PipelineFlow counts={pipeline} sweep={guided && tourStep === 8 && stepDone} />
       </Section>
 
       <div className="grid grid--2">
