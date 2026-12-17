@@ -6,9 +6,10 @@ import {
 } from '../src/domain/tour'
 import {
   awaitingApproval, closedAfterDue, openWork, overdueCount, priorityDistribution, sourceObservations, timeToClosure,
-  verificationFailures, verifiedFixes, actionableCount,
+  verificationFailures, verifiedFixes, actionableCount, closureOutcomes,
 } from '../src/domain/metrics'
 import { formatDuration, formatScenarioTime } from '../src/domain/clock'
+import { formatOf } from '../src/app/format'
 import { at, theCase } from './helpers'
 
 describe('D05 tour script (spec §9)', () => {
@@ -178,6 +179,9 @@ describe('D05 tour script (spec §9)', () => {
     expect(formatDuration(timeToClosure(c, s.events)!)).toBe('29 h 15 min')
     expect(closedAfterDue(c)).toBe(5 * 60 + 5)
     expect(formatDuration(closedAfterDue(c)!)).toBe('5 h 05 min')
+    expect(closureOutcomes(stateAfterStep(7))).toEqual({ eligible: 0, late: 0, onTime: 0, excluded: 0 })
+    expect(closureOutcomes(s)).toEqual({ eligible: 1, late: 1, onTime: 0, excluded: 0 })
+    expect(formatOf(closureOutcomes(s).late, closureOutcomes(s).eligible)).toBe('1 of 1')
     expect(s.events).toHaveLength(12)
     expect(formatScenarioTime(s.clock)).toBe('Day 2 · 14:35')
   })

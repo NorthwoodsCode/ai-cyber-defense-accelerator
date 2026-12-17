@@ -69,6 +69,7 @@ test('E01: all 11 steps by the primary button, KPIs after steps 2, 6 and 8, no f
       await expect(kpiValue(page, 'kpi-overdue')).toHaveText('1')
       await expect(kpiValue(page, 'kpi-verified')).toHaveText('0')
       await expect(page.getByTestId('clock')).toHaveText('Day 2 · 10:00')
+      await expect(page.getByTestId('kpi-closed-late')).toHaveText('Closed late: no verified closures yet')
       await rail(page).getByTestId('tour-return').click()
       await expect(page).toHaveURL(/#\/cases\/C-001$/)
     }
@@ -77,10 +78,15 @@ test('E01: all 11 steps by the primary button, KPIs after steps 2, 6 and 8, no f
       await expect(kpiValue(page, 'kpi-verified')).toHaveText('1')
       await expect(kpiValue(page, 'kpi-overdue')).toHaveText('0')
       await expect(kpiValue(page, 'kpi-awaiting')).toHaveText('0')
+      await expect(page.getByTestId('kpi-closed-late')).toHaveText('Closed late: 1 of 1')
       if (shot) {
         mkdirSync(resolve(process.cwd(), 'docs/screenshots'), { recursive: true })
         await page.screenshot({ path: shot })
       }
+    }
+    if (n === 11) {
+      await expect(page).toHaveURL(/#\/report$/)
+      await expect(page.getByTestId('report-closed-late')).toHaveText('1 of 1')
     }
   })
 
@@ -89,7 +95,7 @@ test('E01: all 11 steps by the primary button, KPIs after steps 2, 6 and 8, no f
   await expect(rail(page).getByTestId('tour-source')).toHaveAttribute('href', /github\.com/)
   await expect(spotlight(page)).toHaveAttribute('data-tour-spotlight', 'main')
   await expect(spotlight(page)).toHaveClass(/spotlight--finale/)
-  await expect(rail(page).getByTestId('tour-stats').getByRole('listitem')).toHaveText([/^1Verified fixes$/, /^1Verification failures$/, /^29 h 15 minTime to verified closure$/, /^5 h 05 minClosed after target$/, /^12Events recorded$/])
+  await expect(rail(page).getByTestId('tour-stats').getByRole('listitem')).toHaveText([/^1Verified fixes$/, /^1Verification failures$/, /^29 h 15 minTime to verified closure$/, /^5 h 05 minClosed after target$/, /^1 of 1Closed late$/, /^12Events recorded$/])
 
   expect(await net.violations()).toEqual([])
   expect(net.foreign).toEqual([])
@@ -369,9 +375,32 @@ test('D-47 spotlight: step 8 lands on the overview with the pipeline ringed and 
   await expect(page).toHaveURL(/#\/$/)
   await expectSpotlightOver(page, 'pipeline')
   await expect(spotlight(page)).not.toHaveClass(/spotlight--critical/)
-  await expect(rail(page).getByTestId('tour-strip').getByRole('listitem')).toHaveText([/^Verified fixes0\s*→\s*to\s*1$/, /^Overdue1\s*→\s*to\s*0$/, /^Time to verified closure29 h 15 min$/, /^Closed after target5 h 05 min$/])
+  await expect(rail(page).getByTestId('tour-strip').getByRole('listitem')).toHaveText([/^Verified fixes0\s*→\s*to\s*1$/, /^Overdue1\s*→\s*to\s*0$/, /^Time to verified closure29 h 15 min$/, /^Closed after target5 h 05 min$/, /^Closed late1 of 1$/])
   // progressRatio(8) = 7/10: the track is scaled, never a width in pixels.
   await expect(rail(page).locator('.rail__track-fill')).toHaveCSS('transform', 'matrix(0.7, 0, 0, 1, 0, 0)')
+})
+
+test('D-49 case question: the question sits above the sections and its two lines follow the replayed state, never a later plan', async ({ page }) => {
+  await page.goto('./#/cases/C-001?tour=6')
+  await expect(rail(page)).toHaveAttribute('data-tour-step', '6')
+  const block = page.getByTestId('case-question')
+  await expect(block.getByRole('heading', { level: 2 })).toHaveText('The question this case answers')
+  await expect(block.locator('.question__text')).toHaveText("Can one dealer's user read or change another dealer's quotes through the quote API?")
+  await expect(page.getByTestId('case-answer')).toHaveText('Not tested yet. No verification has run.')
+  await expect(page.getByTestId('case-next')).toHaveText('The owner records the fix for plan v1.')
+  // The block comes before the first section in reading order.
+  expect(await page.evaluate(() => document.querySelector('[data-testid="case-question"]')!.compareDocumentPosition(document.querySelector('#context')!) & Node.DOCUMENT_POSITION_FOLLOWING)).toBeTruthy()
+  await pressPrimary(page)
+  await expect(page.getByTestId('case-answer')).toHaveText('Not yet. Attempt 1 failed: 11 of 12 passed. One legacy route is not covered by the change.')
+  await expect(page.getByTestId('case-next')).toHaveText('The owner revises plan v1 to cover what the failed check found.')
+  await expect(page.locator('main')).not.toContainText('quote-export')
+  await page.goto('./#/cases/C-001?tour=8')
+  await expect(rail(page)).toHaveAttribute('data-tour-step', '8')
+  await expect(page.getByTestId('case-next')).toHaveText('The owner records the fix for plan v2.')
+  await pressPrimary(page)
+  await page.goto('./#/cases/C-001')
+  await expect(page.getByTestId('case-answer')).toHaveText('Yes. Attempt 2 passed at Day 2 · 14:30 and the case closed at Day 2 · 14:35.')
+  await expect(page.getByTestId('case-next')).toHaveText('Nothing. The case is closed on a passed check.')
 })
 
 test('D-47 switches: Dim page and Motion are switches with the documented defaults; Esc takes the overlay away', async ({ page }, testInfo) => {

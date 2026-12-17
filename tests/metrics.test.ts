@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { createSeed } from '../src/domain/seed'
 import {
-  caseEvents, kpis, openWork, overdueCases, pipelineCounts, priorityQueue, recentActivity, timeToClosure, closedAfterDue,
+  caseEvents, closureOutcomes, kpis, openWork, overdueCases, pipelineCounts, priorityQueue, recentActivity, timeToClosure, closedAfterDue,
 } from '../src/domain/metrics'
 import { stateAfterStep } from '../src/domain/tour'
 import { addDays } from '../src/domain/clock'
@@ -70,6 +70,24 @@ describe('metrics and selectors (spec §7.6, §4.2, D-09, D-18)', () => {
     // A case closed before its due date reports a negative lateness, never clipped.
     const early = { ...done, closedAt: '2027-01-12T09:00:00Z' }
     expect(closedAfterDue(early)).toBe(-30)
+  })
+
+  it('closure outcomes (D-48): late of eligible, on-time and early count on time, closures without a target are excluded', () => {
+    expect(closureOutcomes(createSeed())).toEqual({ eligible: 0, late: 0, onTime: 0, excluded: 0 })
+    expect(closureOutcomes(opened())).toEqual({ eligible: 0, late: 0, onTime: 0, excluded: 0 })
+    expect(closureOutcomes(stateAfterStep(7))).toEqual({ eligible: 0, late: 0, onTime: 0, excluded: 0 })
+    const s = stateAfterStep(8)
+    const done = theCase(s)
+    expect(closureOutcomes(s)).toEqual({ eligible: 1, late: 1, onTime: 0, excluded: 0 })
+    const onTime = { ...s, cases: [{ ...done, closedAt: done.dueAt }] }
+    expect(closureOutcomes(onTime)).toEqual({ eligible: 1, late: 0, onTime: 1, excluded: 0 })
+    const early = { ...s, cases: [{ ...done, closedAt: '2027-01-12T09:00:00Z' }] }
+    expect(closureOutcomes(early)).toEqual({ eligible: 1, late: 0, onTime: 1, excluded: 0 })
+    const noTarget = { ...s, cases: [{ ...done, dueAt: null }] }
+    expect(closureOutcomes(noTarget)).toEqual({ eligible: 0, late: 0, onTime: 0, excluded: 1 })
+    // Two closures, one late and one on time; an open case with a target in the past counts nowhere here.
+    const two = { ...s, cases: [done, { ...done, id: 'C-002', closedAt: done.dueAt }, { ...done, id: 'C-003', status: 'assigned' as const, closedAt: null }] }
+    expect(closureOutcomes(two)).toEqual({ eligible: 2, late: 1, onTime: 1, excluded: 0 })
   })
 
   it('recent activity is newest first and case events are filtered by case', () => {

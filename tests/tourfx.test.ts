@@ -1,5 +1,7 @@
 import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
+import { createSeed } from '../src/domain/seed'
+import { theCase } from './helpers'
 import { stateAfterStep, stepByNumber, TOUR_STEP_COUNT, TOUR_STEPS } from '../src/domain/tour'
 import {
   connectorPath, FINALE_TARGET, finaleFigures, MAX_DELTAS, padBox, progressRatio, PULSE_CYCLES, scrollDeltaFor, stepDeltas, targetFor, targetSelector,
@@ -45,7 +47,7 @@ describe('what changed (D-47): figures come from the selectors over the script, 
   })
 
   it('lists the moved figures in a fixed order, old to new, at most MAX_DELTAS', () => {
-    expect(MAX_DELTAS).toBe(4)
+    expect(MAX_DELTAS).toBe(5)
     expect(stepDeltas(2)).toEqual([
       { label: 'Actionable findings', from: 6, to: 5, countUp: true },
       { label: 'Events recorded', from: 0, to: 1, countUp: true },
@@ -78,6 +80,7 @@ describe('what changed (D-47): figures come from the selectors over the script, 
       { label: 'Overdue', from: 1, to: 0, countUp: true },
       { label: 'Time to verified closure', from: null, to: '29 h 15 min', countUp: false },
       { label: 'Closed after target', from: null, to: '5 h 05 min', countUp: false },
+      { label: 'Closed late', from: null, to: '1 of 1', countUp: false },
     ])
     for (let n = 1; n <= TOUR_STEP_COUNT; n++) expect(stepDeltas(n).length).toBeLessThanOrEqual(MAX_DELTAS)
   })
@@ -93,8 +96,18 @@ describe('what changed (D-47): figures come from the selectors over the script, 
       { label: 'Verification failures', value: '1' },
       { label: 'Time to verified closure', value: '29 h 15 min' },
       { label: 'Closed after target', value: '5 h 05 min' },
+      { label: 'Closed late', value: '1 of 1' },
       { label: 'Events recorded', value: '12' },
     ])
+  })
+
+  it('the finale and the strip read the case from the state, not from a name: before any closure the late line is empty', () => {
+    expect(finaleFigures(stateAfterStep(7)).find((f) => f.label === 'Closed late')).toEqual({ label: 'Closed late', value: 'n/a' })
+    expect(finaleFigures(createSeed()).map((f) => f.value)).toEqual(['0', '0', 'n/a', 'n/a', 'n/a', '0'])
+    // Explore mode can hold several cases: the durations follow the verified-closed one, wherever it sits in the list.
+    const s = stateAfterStep(8)
+    const mixed = { ...s, cases: [{ ...theCase(stateAfterStep(3)), id: 'C-002' }, theCase(s)] }
+    expect(finaleFigures(mixed).map((f) => f.value)).toEqual(['1', '1', '29 h 15 min', '5 h 05 min', '1 of 1', '12'])
   })
 })
 
