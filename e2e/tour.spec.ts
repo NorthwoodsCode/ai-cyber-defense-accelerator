@@ -6,6 +6,43 @@ import { kpiValue, pressPrimary, rail, runTour, watchNetwork } from './helpers'
 
 const SHOT_PROJECTS = new Set(['desktop', 'tablet', 'mobile'])
 
+/** The spotlight target once step n's commands are in (D-47): the element the ring sits on after the press. */
+const DONE_TARGETS: Record<number, string> = { 1: 'pipeline', 2: 'observations', 3: 'priority', 4: 'current-plan', 5: 'approval', 6: 'attempts', 7: 'approval', 8: 'pipeline', 9: 'requirements', 10: 'shared', 11: 'report' }
+
+const spotlight = (page: Page) => page.getByTestId('tour-spotlight')
+/** The ring's distance from its target: SPOTLIGHT_PAD in src/app/tourUi.ts, pinned there by tests/tourfx.test.ts (the app module pulls the scenario JSON, which this runner cannot import). */
+const SPOTLIGHT_PAD = 8
+
+type Edges = [left: number, top: number, right: number, bottom: number]
+const edgesOf = (el: Element): Edges => {
+  const r = el.getBoundingClientRect()
+  return [r.left, r.top, r.right, r.bottom]
+}
+
+/**
+ * The ring names the target and sits SPOTLIGHT_PAD outside the part of it that is inside the viewport, every edge
+ * within 2 px: a stale ring from the previous target, an oversized one or a target scrolled out of view all fail.
+ */
+async function expectSpotlightOver(page: Page, key: string): Promise<void> {
+  await expect(spotlight(page)).toHaveAttribute('data-tour-spotlight', key)
+  await expect
+    .poll(
+      async () => {
+        const [ring, target, view] = await Promise.all([
+          spotlight(page).evaluate(edgesOf),
+          page.locator(`[data-tour-target="${key}"]`).first().evaluate(edgesOf),
+          page.evaluate(() => [window.innerWidth, window.innerHeight]),
+        ])
+        const want: Edges = [Math.max(0, target[0] - SPOTLIGHT_PAD), Math.max(0, target[1] - SPOTLIGHT_PAD), Math.min(view[0]!, target[2] + SPOTLIGHT_PAD), Math.min(view[1]!, target[3] + SPOTLIGHT_PAD)]
+        if (want[2] - want[0] <= 0 || want[3] - want[1] <= 0) return `target outside the viewport: ${target.map(Math.round).join(',')}`
+        const off = ring.map((edge, i) => Math.abs(edge - want[i]!))
+        return off.every((d) => d <= 2) ? 'ok' : `ring ${ring.map(Math.round).join(',')} wanted ${want.map(Math.round).join(',')}`
+      },
+      { message: `the spotlight frames ${key}` },
+    )
+    .toBe('ok')
+}
+
 test('E01: all 11 steps by the primary button, KPIs after steps 2, 6 and 8, no foreign traffic, three screenshots', async ({ page, baseURL }, testInfo) => {
   test.slow()
   const net = await watchNetwork(page, baseURL!)
@@ -19,6 +56,7 @@ test('E01: all 11 steps by the primary button, KPIs after steps 2, 6 and 8, no f
   const shot = SHOT_PROJECTS.has(testInfo.project.name) ? resolve(process.cwd(), 'docs/screenshots', `dashboard-${testInfo.project.name}.png`) : null
 
   await runTour(page, async (n) => {
+    await expectSpotlightOver(page, DONE_TARGETS[n]!)
     if (n === 2) {
       // Navigation stays free in Guided mode; the rail offers Return to step.
       await page.goto('./#/')
@@ -49,6 +87,9 @@ test('E01: all 11 steps by the primary button, KPIs after steps 2, 6 and 8, no f
   await expect(rail(page).getByTestId('tour-explore')).toBeVisible()
   await expect(rail(page).getByTestId('tour-restart')).toBeVisible()
   await expect(rail(page).getByTestId('tour-source')).toHaveAttribute('href', /github\.com/)
+  await expect(spotlight(page)).toHaveAttribute('data-tour-spotlight', 'main')
+  await expect(spotlight(page)).toHaveClass(/spotlight--finale/)
+  await expect(rail(page).getByTestId('tour-stats').getByRole('listitem')).toHaveText([/^1Verified fixes$/, /^1Verification failures$/, /^29 h 15 minTime to verified closure$/, /^5 h 05 minClosed after target$/, /^12Events recorded$/])
 
   expect(await net.violations()).toEqual([])
   expect(net.foreign).toEqual([])
@@ -226,13 +267,20 @@ test('E03: after load, go offline, then complete the tour with no failed request
   await context.setOffline(false)
 })
 
-test('E05: print hides navigation and the rail, keeps the banner as a footer line, and fits one page (D-17)', async ({ page }) => {
+test('E05: print hides navigation and the rail, keeps the banner as a footer line, and fits one page (D-17)', async ({ page }, testInfo) => {
   await page.goto('./#/?tour=11')
   await expect(page).toHaveURL(/#\/report$/)
   await expect(rail(page)).toBeVisible()
+  // The spotlight (and, beside a side column, the connector) are on screen before print and gone in it (D-47).
+  await expectSpotlightOver(page, 'report')
+  await expect(spotlight(page)).toBeVisible()
+  const connector = page.getByTestId('tour-connector')
+  if (testInfo.project.name.startsWith('desktop')) await expect(connector).toBeVisible()
   await page.emulateMedia({ media: 'print' })
   await expect(page.locator('.nav')).toBeHidden()
   await expect(rail(page)).toBeHidden()
+  await expect(spotlight(page)).toBeHidden()
+  await expect(connector).toBeHidden()
   await expect(page.locator('.strip')).toBeHidden()
   await expect(page.getByTestId('print')).toBeHidden()
   const banner = page.getByRole('note')
@@ -278,4 +326,133 @@ test('E06: no horizontal scroll on any route, in Explore and with the rail open 
     await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
     await check(`guided ${route}`)
   }
+})
+
+test('D-47 spotlight: step 6 rings the verification section, then the attempts table; the strip and the log say what changed', async ({ page }, testInfo) => {
+  // The event log is a side-column extra: the bottom sheet under 1024 px keeps the strip and hides the log.
+  const wide = testInfo.project.name !== 'tablet' && testInfo.project.name !== 'mobile'
+  await page.goto('./#/cases/C-001?tour=6')
+  await expect(rail(page)).toHaveAttribute('data-tour-step', '6')
+  await expect(spotlight(page)).toHaveAttribute('aria-hidden', 'true')
+  expect(await spotlight(page).evaluate((el) => [getComputedStyle(el).pointerEvents, getComputedStyle(el).position])).toEqual(['none', 'fixed'])
+  await expectSpotlightOver(page, 'verification')
+  await expect(rail(page).getByTestId('tour-strip')).toHaveCount(0)
+  const log = rail(page).getByTestId('tour-log')
+  await expect(log).toHaveAttribute('aria-live', 'off')
+  if (wide) {
+    await expect(log.getByRole('listitem')).toHaveCount(5)
+    await expect(log.getByRole('listitem').last()).toHaveText('Day 1 · 11:30 · Morgan approved plan v1')
+  } else {
+    await expect(log).toBeHidden()
+  }
+
+  await pressPrimary(page)
+  await expectSpotlightOver(page, 'attempts')
+  await expect(spotlight(page)).toHaveClass(/spotlight--critical/)
+  const strip = rail(page).getByTestId('tour-strip')
+  await expect(strip).toHaveAttribute('aria-label', 'What changed')
+  await expect(strip.getByRole('listitem')).toHaveText([/^Verification failures0\s*→\s*to\s*1$/, /^Overdue0\s*→\s*to\s*1$/, /^Events recorded5\s*→\s*to\s*7$/])
+  await expect(rail(page).getByRole('status')).toHaveText('Step 6 of 11: The fix that did not hold. Verification failures 0 to 1. Overdue 0 to 1. Events recorded 5 to 7.')
+  if (wide) await expect(log.getByRole('listitem').last()).toHaveText('Day 2 · 10:00 · Morgan recorded verification attempt 1: failed')
+  // Back to the before state: the strip goes, the ring returns to the section.
+  await rail(page).getByTestId('tour-back').click()
+  await expect(rail(page)).toHaveAttribute('data-tour-step', '5')
+  await expect(rail(page).getByTestId('tour-strip')).toHaveCount(0)
+  await expectSpotlightOver(page, 'approval')
+})
+
+test('D-47 spotlight: step 8 lands on the overview with the pipeline ringed and the closure figures in the strip', async ({ page }) => {
+  await page.goto('./#/cases/C-001?tour=8')
+  await expect(rail(page)).toHaveAttribute('data-tour-step', '8')
+  await expectSpotlightOver(page, 'verification')
+  await pressPrimary(page)
+  await expect(page).toHaveURL(/#\/$/)
+  await expectSpotlightOver(page, 'pipeline')
+  await expect(spotlight(page)).not.toHaveClass(/spotlight--critical/)
+  await expect(rail(page).getByTestId('tour-strip').getByRole('listitem')).toHaveText([/^Verified fixes0\s*→\s*to\s*1$/, /^Overdue1\s*→\s*to\s*0$/, /^Time to verified closure29 h 15 min$/, /^Closed after target5 h 05 min$/])
+  // progressRatio(8) = 7/10: the track is scaled, never a width in pixels.
+  await expect(rail(page).locator('.rail__track-fill')).toHaveCSS('transform', 'matrix(0.7, 0, 0, 1, 0, 0)')
+})
+
+test('D-47 switches: Dim page and Motion are switches with the documented defaults; Esc takes the overlay away', async ({ page }, testInfo) => {
+  const motion = testInfo.project.name === 'desktop-motion'
+  const wide = testInfo.project.name !== 'tablet' && testInfo.project.name !== 'mobile'
+  await page.goto('./#/findings?tour=2')
+  await expect(rail(page)).toHaveAttribute('data-tour-step', '2')
+  await expectSpotlightOver(page, 'duplicate')
+
+  const dim = rail(page).getByRole('switch', { name: 'Dim page' })
+  const motionSwitch = rail(page).getByRole('switch', { name: 'Motion' })
+  await expect(dim).toHaveAttribute('aria-checked', wide && motion ? 'true' : 'false')
+  await expect(motionSwitch).toHaveAttribute('aria-checked', motion ? 'true' : 'false')
+  if (motion) await expect(motionSwitch).toBeEnabled()
+  else await expect(motionSwitch).toBeDisabled()
+  await expect(page.locator('html')).toHaveAttribute('data-tour-motion', motion ? 'on' : 'off')
+  if (wide && motion) await expect(spotlight(page)).toHaveClass(/spotlight--dim/)
+  else await expect(spotlight(page)).not.toHaveClass(/spotlight--dim/)
+
+  await dim.click()
+  await expect(dim).toHaveAttribute('aria-checked', wide && motion ? 'false' : 'true')
+  if (wide && motion) await expect(spotlight(page)).not.toHaveClass(/spotlight--dim/)
+  else await expect(spotlight(page)).toHaveClass(/spotlight--dim/)
+  if (motion) {
+    await motionSwitch.click()
+    await expect(motionSwitch).toHaveAttribute('aria-checked', 'false')
+    await expect(page.locator('html')).toHaveAttribute('data-tour-motion', 'off')
+    await expect(spotlight(page)).toHaveCSS('transition-duration', '0s')
+  }
+
+  await page.keyboard.press('Escape')
+  await expect(page.getByTestId('mode')).toHaveText('Explore')
+  await expect(spotlight(page)).toHaveCount(0)
+  await expect(page.getByTestId('tour-connector')).toHaveCount(0)
+  await expect(page.locator('html')).not.toHaveAttribute('data-tour-motion', /.+/)
+})
+
+test('D-47 sheet: under 1024 px the ringed target is scrolled above the bottom sheet and no connector is drawn', async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name !== 'tablet' && testInfo.project.name !== 'mobile', 'the rail is a side column at desktop widths')
+  for (const [step, key] of [
+    [2, 'duplicate'],
+    [4, 'plan'],
+    [9, 'requirements'],
+  ] as const) {
+    await page.goto(`./#/?tour=${step}`)
+    await expect(rail(page)).toHaveAttribute('data-tour-step', String(step))
+    await expectSpotlightOver(page, key)
+    await expect(page.getByTestId('tour-connector')).toHaveCount(0)
+    // Measured on the target itself, not the viewport-clamped ring: its top is on screen and above the sheet, and a
+    // target short enough to fit between the top margin and the sheet ends above the sheet too (scrollDeltaFor).
+    const m = await page.evaluate((selector) => {
+      const t = document.querySelector(selector)!.getBoundingClientRect()
+      const sheetTop = document.querySelector('.rail')!.getBoundingClientRect().top
+      return { top: t.top, bottom: t.bottom, height: t.height, sheetTop }
+    }, `[data-tour-target="${key}"]`)
+    expect(m.top, `step ${step}: the target starts inside the viewport`).toBeGreaterThanOrEqual(0)
+    expect(m.top, `step ${step}: the target starts above the sheet`).toBeLessThan(m.sheetTop)
+    if (m.height + 32 <= m.sheetTop) expect(m.bottom, `step ${step}: a target that fits ends above the sheet`).toBeLessThanOrEqual(m.sheetTop + 1)
+  }
+})
+
+test('D-47 with motion: the ring glides, the connector draws, the pulse stops after three cycles and the pipeline arrows sweep once step 8 lands', async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name !== 'desktop-motion', 'motion is off under reduced motion')
+  await page.goto('./#/cases/C-001?tour=8')
+  await expect(rail(page)).toHaveAttribute('data-tour-step', '8')
+  await expectSpotlightOver(page, 'verification')
+  await expect(spotlight(page)).toHaveCSS('transition-duration', /0\.45s/)
+  await expect(page.getByTestId('tour-connector').locator('path')).toHaveCSS('animation-name', 'connector-draw')
+  const pulsing = page.locator('[data-pulsing="true"]')
+  await expect(pulsing).toHaveCount(1)
+  await expect(pulsing).toHaveCSS('animation-name', 'pulse')
+  await expect(pulsing).toHaveCSS('animation-iteration-count', '3')
+  // Three cycles of 1.2 s, then rest: the animation finishes on its own while the button keeps its solid ring.
+  await expect.poll(() => pulsing.evaluate((el) => el.getAnimations().filter((a) => a.playState === 'running').length), { timeout: 8_000 }).toBe(0)
+  await expect(pulsing).toHaveCount(1)
+
+  await pressPrimary(page)
+  await expect(page).toHaveURL(/#\/$/)
+  await expectSpotlightOver(page, 'pipeline')
+  // One figure renders at a time (stacked under 640 px, the row otherwise); at step 8 done it carries the sweep flag.
+  await expect(page.locator('[data-tour-sweep="true"]')).toHaveCount(1)
+  await expect(page.locator('[data-tour-sweep="true"] .flow__arrow')).toHaveCount(4)
+  await expect(page.locator('[data-tour-sweep="true"] .flow__arrow').first()).toHaveCSS('animation-name', 'sweep')
 })
