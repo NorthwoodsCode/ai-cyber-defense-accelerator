@@ -157,13 +157,16 @@ export function kpiValue(page: Page, testId: string) {
   return page.getByTestId(testId).locator('.visually-hidden')
 }
 
-/** Waits for every finite CSS animation and transition to finish, so an audit sees the settled page, not a fade. */
+/**
+ * Waits for every finite CSS animation and transition to finish, so an audit sees the settled page, not a fade. The
+ * pulse ring is left running: it animates a box-shadow only (no colour an audit reads) and its three cycles take 3.6 s.
+ */
 export async function settleAnimations(page: Page): Promise<void> {
   await page.evaluate(() =>
     Promise.all(
       document
         .getAnimations()
-        .filter((a) => a.effect?.getTiming().iterations !== Infinity)
+        .filter((a) => a.effect?.getTiming().iterations !== Infinity && !(a instanceof CSSAnimation && a.animationName === 'pulse'))
         .map((a) => a.finished.then(() => undefined, () => undefined)),
     ),
   )

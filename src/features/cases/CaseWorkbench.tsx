@@ -116,7 +116,7 @@ function Workbench({ c }: { c: RemediationCase }) {
           <p className="muted small">Invented control gap. Not a vulnerability, not a CVE.</p>
         </Section>
 
-        <Section title="Priority" id="priority" aside={<span className="muted">Policy v2</span>}>
+        <Section title="Priority" id="priority" tourTarget="priority" aside={<span className="muted">Policy v2</span>}>
           <div className="pair">
             <div>
               <span className="facts__label">Source severity</span>
@@ -170,7 +170,7 @@ function Workbench({ c }: { c: RemediationCase }) {
       </div>
 
       <div className="grid grid--2">
-        <Section title="Owner and plan" id="plan">
+        <Section title="Owner and plan" id="plan" tourTarget="plan">
           <div className="control">
             <label htmlFor="owner-select" className="facts__label">
               Assign to an engineer
@@ -191,7 +191,7 @@ function Workbench({ c }: { c: RemediationCase }) {
           </div>
 
           {c.plan ? (
-            <div className="plan" data-testid="current-plan">
+            <div className="plan" data-testid="current-plan" data-tour-target="current-plan">
               <p className="facts__label">
                 Plan v{c.plan.version} by {personaName(c.plan.authorId)}, {formatScenarioTime(c.plan.submittedAt)}
               </p>
@@ -259,7 +259,7 @@ function Workbench({ c }: { c: RemediationCase }) {
           </div>
         </Section>
 
-        <Section title="Approval" id="approval">
+        <Section title="Approval" id="approval" tourTarget="approval">
           {c.approval ? (
             <p data-testid="approval">
               <Chip tone="accent" icon={ClipboardCheck} label={`Approved v${c.approval.planVersion}`} size="sm" /> by {personaName(c.approval.approverId)},{' '}
@@ -287,7 +287,7 @@ function Workbench({ c }: { c: RemediationCase }) {
         </Section>
       </div>
 
-      <Section title="Remediation and verification" id="verification">
+      <Section title="Remediation and verification" id="verification" tourTarget="verification">
         <div className="actions">
           <ActionButton onClick={() => run(remediate)} reason={first(remediate)} pulse="record-remediation" testId="record-remediation">
             <Wrench className="button__icon" aria-hidden="true" />
@@ -298,7 +298,7 @@ function Workbench({ c }: { c: RemediationCase }) {
         {c.attempts.length === 0 ? (
           <p className="muted">No verification attempt yet. The result comes from the fixture, never from the verifier.</p>
         ) : (
-          <table className="table table--cards" data-testid="attempts">
+          <table className="table table--cards" data-testid="attempts" data-tour-target="attempts">
             <thead>
               <tr>
                 <th scope="col">Attempt</th>

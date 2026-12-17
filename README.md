@@ -50,20 +50,20 @@ flowchart LR
 
 [![CI](https://github.com/NorthwoodsCode/ai-cyber-defense-accelerator/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/NorthwoodsCode/ai-cyber-defense-accelerator/actions/workflows/ci.yml)
 
-- **Tests on every push.** 177 unit tests (Vitest, domain and configuration) plus 2 tests of the analytics loader; 17 browser tests across four Playwright projects (desktop, tablet, phone, desktop with motion), 62 passing and 6 skipped by design (motion-only checks skip under reduced motion). The browser suite walks all eleven tour steps, asserts zero cross-origin requests, repeats the tour offline, prints the report to one page and runs axe on every route in both themes.
-- **Bundle.** 118.1 KB of gzipped JavaScript against a 200 KB budget (`npm run size`).
-- **Lighthouse, desktop preset.** Lighthouse 13.8.0 with Chrome 159, run on 2026-12-14 (01:52 UTC on 2026-12-15) against `vite preview` of the production build at `http://localhost:4173/ai-cyber-defense-accelerator/` (`npm run lighthouse`, simulated throttling):
+- **Tests on every push.** 191 unit tests (Vitest, domain, configuration and the tour's presentation helpers) plus 2 tests of the analytics loader; 22 browser tests across four Playwright projects (desktop, tablet, phone, desktop with motion), 77 passing and 11 skipped by design (motion-only checks skip under reduced motion, bottom-sheet checks skip at desktop widths). The browser suite walks all eleven tour steps with the spotlight on the right element at each, asserts zero cross-origin requests, repeats the tour offline, prints the report to one page and runs axe on every route in both themes.
+- **Bundle.** 121.6 KB of gzipped JavaScript against a 200 KB budget (`npm run size`).
+- **Lighthouse, desktop preset.** Lighthouse 13.8.0 with Chrome 159, run on 2026-12-17 (21:56 UTC) against `vite preview` of the production build at `http://localhost:4173/ai-cyber-defense-accelerator/` (`npm run lighthouse`, simulated throttling):
 
   | Performance | Accessibility | Best practices | SEO |
   |:-:|:-:|:-:|:-:|
   | 100 | 100 | 100 | 91 |
 
-  The same run against the live URL four minutes later gave the same four scores. The one failing SEO audit is `robots.txt`, and both reports give the same reason: `Fetch of robots.txt failed: ... CSP violation`. Lighthouse fetches `/robots.txt` from inside the page, and the page's Content-Security-Policy allows no connection except the analytics endpoint, so the fetch is blocked by design. (The host root, which this project site does not control, has no `robots.txt` either; the project path returns 404.) Lighthouse 13 also scores an "agentic browsing" category (`llms.txt`, an ARD manifest); it is not a target and scored 50.
+  The run of 2026-12-14 against the live URL gave the same four scores. The one failing SEO audit is `robots.txt`, and both reports give the same reason: `Fetch of robots.txt failed: ... CSP violation`. Lighthouse fetches `/robots.txt` from inside the page, and the page's Content-Security-Policy allows no connection except the analytics endpoint, so the fetch is blocked by design. (The host root, which this project site does not control, has no `robots.txt` either; the project path returns 404.) Lighthouse 13 also scores an "agentic browsing" category (`llms.txt`, an ARD manifest); it is not a target and scored 50.
 - **Live checks.** After each deploy, an automated Chromium run has opened the live URL and completed the whole tour, in both colour themes since the dark theme landed. The owner completed the tour on the live URL from a phone and a laptop on 2026-12-14.
 
 ## Jump to a step
 
-A deep link opens the tour at that step with the scenario in the state the tour would have reached; press the step's button to run it.
+A deep link opens the tour at that step with the scenario in the state the tour would have reached; press the step's button to run it. The tour rings the control it is about to press, then the result it produced; a strip lists what the step changed, read from the same selectors as the dashboard; the last events stay in view beside the rail; a progress track and the finale's figures close the story. Two switches, Dim page and Motion, are per tab, and nothing moves when the system asks for reduced motion.
 
 - Step 6, *The fix that did not hold*: <https://northwoodscode.github.io/ai-cyber-defense-accelerator/#/cases/C-001?tour=6>
 - Step 8, *Verified, then closed*: <https://northwoodscode.github.io/ai-cyber-defense-accelerator/#/?tour=8>

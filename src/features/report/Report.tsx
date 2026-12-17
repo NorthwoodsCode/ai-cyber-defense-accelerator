@@ -31,7 +31,7 @@ export function Report() {
         </button>
       }
     >
-      <article className="report">
+      <article className="report" data-tour-target="report">
         <section>
           <h2>What this demonstrates</h2>
           <p>

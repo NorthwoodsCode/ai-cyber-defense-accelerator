@@ -58,7 +58,7 @@ export function Findings() {
         const confirm: Command = { type: 'CONFIRM_DUPLICATE', actorId: actingPersonaId, caseId: null, payload: { keepId: s.keepId, mergedId: s.mergedId } }
         const reject: Command = { ...confirm, type: 'REJECT_DUPLICATE' }
         return (
-          <section className="card card--highlight" key={`${s.keepId}-${s.mergedId}`} aria-labelledby={dupTitleId} data-testid="duplicate-suggestion">
+          <section className="card card--highlight" key={`${s.keepId}-${s.mergedId}`} aria-labelledby={dupTitleId} data-testid="duplicate-suggestion" data-tour-target="duplicate">
             <div className="card__head">
               <h2 className="card__title" id={dupTitleId}>
                 <Merge className="card__icon" aria-hidden="true" /> Possible duplicate: {s.keepId} and {s.mergedId}
@@ -86,6 +86,7 @@ export function Findings() {
       <Section
         title="Observations"
         id="observations"
+        tourTarget="observations"
         aside={
           <div className="filters" role="group" aria-label="Filters">
             <span className="filters__label">Source</span>
@@ -127,7 +128,7 @@ export function Findings() {
               {rows.map(({ finding: f, asset, decision, case: c }) => {
                 const open: Command = { type: 'OPEN_CASE', actorId: actingPersonaId, caseId: null, payload: { findingId: f.id } }
                 return (
-                  <tr key={f.id} data-finding={f.id} className={f.mergedInto ? 'row--merged' : undefined}>
+                  <tr key={f.id} data-finding={f.id} data-tour-target={`finding-${f.id}`} className={f.mergedInto ? 'row--merged' : undefined}>
                     <td data-label="Finding">
                       <span className="id">{f.id}</span> <strong>{f.title}</strong>
                       <p className="muted small">{f.summary}</p>

@@ -2,7 +2,7 @@ import AxeBuilder from '@axe-core/playwright'
 import { expect, test } from '@playwright/test'
 import { OG_IMAGE_URL } from '../src/app/site'
 import { GUIDED_HINT, TIMELINE_NOTE } from '../src/app/text'
-import { actAs, expectBlocked, expectEveryDisabledActionExplained, openCaseByHand, rail, settleAnimations, statusChip, watchNetwork } from './helpers'
+import { actAs, expectBlocked, expectEveryDisabledActionExplained, openCaseByHand, pressPrimary, rail, settleAnimations, statusChip, watchNetwork } from './helpers'
 
 const guidedBar = (page: Parameters<typeof actAs>[0]) => page.getByRole('region', { name: 'Guided demo' })
 
@@ -46,7 +46,8 @@ test('E04a: #/?tour=6 loads step 6 in its before state, the §9 state after step
 })
 
 test('E04b: axe reports no serious or critical issue on any route', async ({ page }) => {
-  test.slow()
+  // 23 axe runs (eleven routes in two themes, plus the guided step's done state): the motion project's 20 s × 3 was tight.
+  test.setTimeout(150_000)
   const caseId = await openCaseByHand(page)
   const routes = ['/', '/findings', '/cases', `/cases/${caseId}`, '/cases/C-999', '/readiness', '/value', '/report', '/about', '/no-such-route', '/cases/C-001?tour=4']
   const problems: string[] = []
@@ -63,11 +64,21 @@ test('E04b: axe reports no serious or critical issue on any route', async ({ pag
       await expect(page.locator('html')).toHaveAttribute('data-theme', theme)
       // Under motion the timeline entries fade in; a slow runner once caught the timestamps mid-fade as a contrast failure.
       await settleAnimations(page)
-      const results = await new AxeBuilder({ page }).analyze()
-      for (const v of results.violations) {
-        if (v.impact === 'serious' || v.impact === 'critical') {
-          problems.push(`${theme} ${route}: ${v.id} (${v.impact}) ${v.nodes.map((n) => n.target.join(' ')).join(' | ')}`)
+      const audit = async (label: string) => {
+        const results = await new AxeBuilder({ page }).analyze()
+        for (const v of results.violations) {
+          if (v.impact === 'serious' || v.impact === 'critical') {
+            problems.push(`${theme} ${label}: ${v.id} (${v.impact}) ${v.nodes.map((n) => n.target.join(' ')).join(' | ')}`)
+          }
         }
+      }
+      await audit(route)
+      if (route.endsWith('tour=4')) {
+        // The step's done state adds the what-changed strip and the spotlight (D-47); audit those as well.
+        await pressPrimary(page)
+        await expect(rail(page).getByTestId('tour-strip')).toBeVisible()
+        await settleAnimations(page)
+        await audit(`${route} after the press`)
       }
     }
   }

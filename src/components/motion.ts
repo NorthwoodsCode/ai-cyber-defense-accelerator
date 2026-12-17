@@ -49,3 +49,30 @@ export function useCountUp(target: number, duration = 220): number {
 
   return shown
 }
+
+/**
+ * Counts from `from` to `to` once, over `duration` ms (D-47: the tour's what-changed strip, 600 ms). Shows `to` at once
+ * under reduced motion, when `enabled` is false, or when nothing moved.
+ */
+export function useCountBetween(from: number, to: number, duration: number, enabled = true): number {
+  const reduced = useReducedMotion()
+  const instant = reduced || !enabled || from === to
+  const [shown, setShown] = useState(from)
+
+  useEffect(() => {
+    if (instant) return
+    let frame = 0
+    let t0: number | null = null
+    const tick = (now: number) => {
+      if (t0 === null) t0 = now
+      const p = Math.min(1, (now - t0) / duration)
+      const eased = 1 - (1 - p) * (1 - p)
+      setShown(Math.round(from + (to - from) * eased))
+      if (p < 1) frame = window.requestAnimationFrame(tick)
+    }
+    frame = window.requestAnimationFrame(tick)
+    return () => window.cancelAnimationFrame(frame)
+  }, [from, to, duration, instant])
+
+  return instant ? to : shown
+}

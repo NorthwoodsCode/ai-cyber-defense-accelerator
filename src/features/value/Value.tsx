@@ -88,7 +88,7 @@ export function Value() {
             )
           })}
 
-          <Section title="Shared assumptions" id="shared">
+          <Section title="Shared assumptions" id="shared" tourTarget="shared">
             <div className="grid grid--2">
               <SliderField label="Loaded rate" value={valueInputs.loadedRate} {...INPUT_RANGES.loadedRate} format={(v) => `${formatMoney(v)}/hour`} onChange={(v) => update({ loadedRate: v })} />
               <SliderField label="Tool cost a year" value={valueInputs.toolCost} {...INPUT_RANGES.toolCost} format={formatMoney} onChange={(v) => update({ toolCost: v })} />
