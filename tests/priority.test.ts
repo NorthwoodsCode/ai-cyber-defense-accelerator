@@ -7,7 +7,7 @@ const asset = (exposure: Exposure, criticality: Criticality): Asset => ({
 })
 
 const finding = (severity: Severity, exploitation: Exploitation = 'not-confirmed'): Finding => ({
-  id: 'F99', source: 'sim-scanner', assetId: 'A9', ruleKey: 'r', componentKey: 'c', title: 't', summary: 's',
+  id: 'F99', source: 'sim-scanner', assetId: 'A9', ruleKey: 'r', componentKey: 'c', title: 't', summary: 's', question: 'q?',
   severity, exploitation, observedAt: '2027-01-11T08:00:00Z', mergedInto: null,
 })
 

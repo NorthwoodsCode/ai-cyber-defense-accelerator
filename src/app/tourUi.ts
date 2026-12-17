@@ -1,8 +1,8 @@
 import { formatDuration } from '../domain/clock'
-import { actionableCount, awaitingApproval, closedAfterDue, overdueCount, pipelineCounts, timeToClosure, verificationFailures, verifiedFixes } from '../domain/metrics'
+import { actionableCount, awaitingApproval, closedAfterDue, closureOutcomes, overdueCount, pipelineCounts, timeToClosure, verificationFailures, verifiedFixes } from '../domain/metrics'
 import { cumulativeCommandCount, stateAfterStep, stateBeforeStep, stepByNumber, TOUR_STEP_COUNT, type PulseTarget, type TourStep } from '../domain/tour'
 import type { AppState } from '../domain/types'
-import { formatNumber } from './format'
+import { formatNumber, formatOf } from './format'
 import { FINISH, NEXT } from './text'
 
 export type StepPhase = 'before' | 'partial' | 'done'
@@ -102,20 +102,21 @@ export interface TourDelta {
 }
 
 /** The strip shows at most this many lines, so the rail still fits a phone. */
-export const MAX_DELTAS = 4
-
-const C1 = 'C-001'
+export const MAX_DELTAS = 5
 
 interface Snapshot {
   numbers: Array<{ label: string; value: number; countUp: boolean }>
+  /** Figures shown as text: durations and the closed-late line. Empty until they exist. */
   durations: Array<{ label: string; value: string }>
 }
 
 function snapshot(state: AppState): Snapshot {
   const pipeline = pipelineCounts(state)
-  const c = state.cases.find((x) => x.id === C1) ?? null
+  // The story's case: the verified-closed one once it exists, else the first (the tour opens exactly one; D-48).
+  const c = state.cases.find((x) => x.status === 'verified-closed') ?? state.cases[0] ?? null
   const closure = c ? timeToClosure(c, state.events) : null
   const late = c ? closedAfterDue(c) : null
+  const outcomes = closureOutcomes(state)
   return {
     numbers: [
       { label: 'Actionable findings', value: actionableCount(state), countUp: true },
@@ -130,6 +131,7 @@ function snapshot(state: AppState): Snapshot {
     durations: [
       { label: 'Time to verified closure', value: closure === null ? '' : formatDuration(closure) },
       { label: 'Closed after target', value: late === null ? '' : formatDuration(late) },
+      { label: 'Closed late', value: outcomes.eligible === 0 ? '' : formatOf(outcomes.late, outcomes.eligible) },
     ],
   }
 }
@@ -170,6 +172,7 @@ export function finaleFigures(state: AppState): Array<{ label: string; value: st
     { label: 'Verification failures', value: formatNumber(pick('Verification failures')) },
     { label: 'Time to verified closure', value: s.durations[0]!.value || 'n/a' },
     { label: 'Closed after target', value: s.durations[1]!.value || 'n/a' },
+    { label: 'Closed late', value: s.durations[2]!.value || 'n/a' },
     { label: 'Events recorded', value: formatNumber(state.events.length) },
   ]
 }

@@ -54,6 +54,21 @@ describe('D01 seed scenario (spec §8)', () => {
     ])
   })
 
+  it('every finding carries a one-sentence question in plain words (D-49), fictional and generic', () => {
+    expect(seed.findings.map((f) => [f.id, f.question])).toEqual([
+      ['F01', "Can one dealer's user read or change another dealer's quotes through the quote API?"],
+      ['F02', 'Does the quote API check the dealer scope on the server for every request?'],
+      ['F03', 'Was the quarterly access review of the staff directory done, with evidence, for this period?'],
+      ['F04', 'Has the outdated library in the report runtime been reviewed and either updated or accepted with a reason?'],
+      ['F05', 'Is every administrative account on the service desk backed by a recorded approval?'],
+      ['F06', 'Who owns the order-sync integration, and what data and exposure do its controls need to cover?'],
+    ])
+    for (const f of seed.findings) {
+      expect(f.question.endsWith('?')).toBe(true)
+      expect(f.question.split('. ')).toHaveLength(1)
+    }
+  })
+
   it('matches the §8 finding table', () => {
     const rows = seed.findings.map((f) => [
       f.id, f.source, f.assetId, f.ruleKey, f.componentKey, f.title, f.severity, f.exploitation, f.mergedInto,

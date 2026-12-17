@@ -13,7 +13,7 @@ import { PriorityChart } from '../../components/PriorityChart'
 import { SegmentedBar } from '../../components/SegmentedBar'
 import { Timeline } from '../../components/Timeline'
 import { formatScenarioTime } from '../../domain/clock'
-import { kpis, overdueCases, pipelineCounts, priorityDistribution, priorityQueue, sourceObservations } from '../../domain/metrics'
+import { closureOutcomes, kpis, overdueCases, pipelineCounts, priorityDistribution, priorityQueue, sourceObservations } from '../../domain/metrics'
 import { assessedCount, READINESS, READINESS_STATUS_LABELS } from '../../domain/readiness'
 import { computeValue } from '../../domain/value'
 
@@ -25,6 +25,7 @@ export function Overview() {
 
   const k = kpis(state)
   const observations = sourceObservations(state)
+  const closures = closureOutcomes(state)
   const pipeline = pipelineCounts(state)
   const distribution = priorityDistribution(state)
   const queue = priorityQueue(state)
@@ -88,11 +89,16 @@ export function Overview() {
           tone={k.overdue > 0 ? 'critical' : 'neutral'}
           testId="kpi-overdue"
           footer={
-            overdue[0] ? (
-              <Chip tone="critical" icon={Timer} label={`${overdue[0].id} due ${formatScenarioTime(overdue[0].dueAt ?? state.clock)}`} size="sm" />
-            ) : (
-              <Chip tone="neutral" icon={Timer} label="Nothing past its target" size="sm" />
-            )
+            <>
+              {overdue[0] ? (
+                <Chip tone="critical" icon={Timer} label={`${overdue[0].id} due ${formatScenarioTime(overdue[0].dueAt ?? state.clock)}`} size="sm" />
+              ) : (
+                <Chip tone="neutral" icon={Timer} label="Nothing past its target" size="sm" />
+              )}
+              <span className="kpi__hint" data-testid="kpi-closed-late">
+                {closures.eligible === 0 ? 'Closed late: no verified closures yet' : `Closed late: ${formatOf(closures.late, closures.eligible)}`}
+              </span>
+            </>
           }
         />
       </section>

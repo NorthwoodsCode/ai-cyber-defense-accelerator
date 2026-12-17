@@ -19,6 +19,7 @@
       "ruleKey": "authz-server-side", "componentKey": "quote-api",
       "title": "Server-side authorization review needed",
       "summary": "Quote API routes appear to rely on client-side checks for dealer scoping. Server-side authorization should be reviewed and enforced on every route.",
+      "question": "Can one dealer's user read or change another dealer's quotes through the quote API?",
       "severity": "critical", "exploitation": "not-confirmed",
       "observedAt": "2027-01-11T08:40:00Z", "mergedInto": null
     },
@@ -27,6 +28,7 @@
       "ruleKey": "authz-server-side", "componentKey": "quote-api",
       "title": "Authorization review needed on quote API",
       "summary": "Scanner flagged quote API endpoints that answer without a server-side authorization check for the requesting dealer account.",
+      "question": "Does the quote API check the dealer scope on the server for every request?",
       "severity": "critical", "exploitation": "not-confirmed",
       "observedAt": "2027-01-11T08:45:00Z", "mergedInto": null
     },
@@ -35,6 +37,7 @@
       "ruleKey": "access-review-overdue", "componentKey": "staff-directory",
       "title": "Access review evidence overdue",
       "summary": "The quarterly access review for the staff directory has no recorded evidence for the current period.",
+      "question": "Was the quarterly access review of the staff directory done, with evidence, for this period?",
       "severity": "high", "exploitation": "not-confirmed",
       "observedAt": "2027-01-11T08:05:00Z", "mergedInto": null
     },
@@ -43,6 +46,7 @@
       "ruleKey": "dependency-update-review", "componentKey": "report-runtime",
       "title": "Dependency update review needed",
       "summary": "The report runtime depends on a library version that is past its review window. An update review is due.",
+      "question": "Has the outdated library in the report runtime been reviewed and either updated or accepted with a reason?",
       "severity": "medium", "exploitation": "not-confirmed",
       "observedAt": "2027-01-11T08:15:00Z", "mergedInto": null
     },
@@ -51,6 +55,7 @@
       "ruleKey": "access-documentation", "componentKey": "desk-admin",
       "title": "Approved-access documentation incomplete",
       "summary": "Administrative access to the service desk lacks the documented approval record that the access control expects.",
+      "question": "Is every administrative account on the service desk backed by a recorded approval?",
       "severity": "low", "exploitation": "not-confirmed",
       "observedAt": "2027-01-11T08:25:00Z", "mergedInto": null
     },
@@ -59,6 +64,7 @@
       "ruleKey": "integration-control-context", "componentKey": "order-sync",
       "title": "Integration control context missing",
       "summary": "The order-sync integration has no recorded owner, data classification or exposure context, so its controls cannot be assessed yet.",
+      "question": "Who owns the order-sync integration, and what data and exposure do its controls need to cover?",
       "severity": "unknown", "exploitation": "unknown",
       "observedAt": "2027-01-11T08:50:00Z", "mergedInto": null
     }

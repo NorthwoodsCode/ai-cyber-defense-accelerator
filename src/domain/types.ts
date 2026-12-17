@@ -42,6 +42,8 @@ export interface Finding {
   componentKey: string
   title: string
   summary: string
+  /** The one-sentence business question a case on this finding answers (D-49). */
+  question: string
   severity: Severity
   exploitation: Exploitation
   observedAt: string
