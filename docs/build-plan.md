@@ -272,6 +272,7 @@ Only after M4 is verified live, in order, each with its own test. S1 (what-if ex
 18. §4.2 routes: add `#/cases`, a read-only case index with a link to each workbench (D-35). The spec's seven screens are unchanged.
 19. §4.5: "Tables become cards when their column is narrower than 602 px (a 640 px viewport in Explore), and tables of six or more columns when it is narrower than 900 px" (D-41).
 20. §2.2 and §4.5: the dark theme is in scope (owner request, D-43); the palette is red, white and black with one red accent and a dark theme re-stepped from the same roles (D-44). Stretch S4 is done.
+21. §15: the README gains an "Author and next steps" section between Limitations and License, linking the owner's related public repositories and resume site (owner request, 2026-12-16). The §15 order for everything above Limitations is unchanged. The section states that a backend is proposed, not built, and names no organization. Dependabot stays limited to GitHub Actions (D-15); Dependabot alerts were enabled in repository settings, which is not a file change.
 
 ---
 

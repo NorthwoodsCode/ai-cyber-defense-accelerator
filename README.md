@@ -96,6 +96,15 @@ The locally served [Umami tracker](https://cloud.umami.is/script.js) is an unmod
 
 Fictional data. Simulated actions. No live AI. Not an assessment of any organization. Not affiliated with Anthropic. Role simulation is not access control, and the event log is not an audit trail (see [SECURITY.md](SECURITY.md)). The page works offline once loaded (browser test E03); a reload while offline is not supported.
 
+## Author and next steps
+
+Built as an independent portfolio project by [NorthwoodsCode](https://github.com/NorthwoodsCode). The domain core in `src/domain/` is a pure, event-sourced module with no React or DOM imports; everything a backend would do (queue, store, identity) is listed above under "Proposed, not built", and nothing here runs on a server. Related work:
+
+- [dealer-quote-to-order](https://github.com/NorthwoodsCode/dealer-quote-to-order): a spec-first .NET 10 and React proof of concept with synthetic data.
+- [quadflow](https://github.com/NorthwoodsCode/quadflow): a four-role coding workflow where nothing ships on its own say-so.
+- [fundamentals](https://github.com/NorthwoodsCode/fundamentals): runnable, tested examples of principles, paradigms and patterns.
+- [Resume site](https://northwoodscode.github.io/resume/): the evidence behind these projects.
+
 ## License
 
 [MIT](LICENSE)
