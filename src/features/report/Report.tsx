@@ -1,4 +1,5 @@
 import { Printer } from 'lucide-react'
+import { adoptionSentence } from '../../app/adoption'
 import { formatHours, formatMoney, formatNumber, formatOf, formatPercent } from '../../app/format'
 import { useStore } from '../../app/useStore'
 import { Page } from '../../components/Page'
@@ -8,7 +9,7 @@ import {
   actionableCount, awaitingApproval, closedAfterDue, closureOutcomes, overdueCount, sourceObservations, timeToClosure, verificationFailures, verifiedFixes,
 } from '../../domain/metrics'
 import { READINESS } from '../../domain/readiness'
-import { computeValue, PRESET_LABELS, presetMatching } from '../../domain/value'
+import { adoptionToCover, computeValue, PRESET_LABELS, presetMatching } from '../../domain/value'
 
 const FIRST_TO_EVIDENCE = ['CVP-02', 'CVP-03', 'CVP-06']
 
@@ -120,6 +121,7 @@ export function Report() {
             Hours a year <strong>{formatHours(capacity.hours)}</strong>; net <strong>{formatMoney(capacity.net)}</strong>; first year{' '}
             <strong>{formatMoney(capacity.firstYear)}</strong>; break-even <strong>{formatHours(capacity.breakEvenHours)}</strong> a year. Capacity equivalent, not cash savings.
           </p>
+          <p data-testid="report-adoption">{adoptionSentence(adoptionToCover(valueInputs))}</p>
         </section>
 
         <section>

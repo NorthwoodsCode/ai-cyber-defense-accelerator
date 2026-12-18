@@ -140,6 +140,51 @@ export function computeValue(inputs: ValueInputs): ValueResult {
   }
 }
 
+export interface AdoptionThreshold {
+  /** The share, 0–1 or above, at which the figure reaches zero; null when no adoption does (no capacity to gain). */
+  exact: number | null
+  /** The lowest slider step at which the figure is zero or better; null when none up to 100% is. */
+  step: number | null
+}
+
+export interface AdoptionToCover {
+  /** Hours a year if every enabled row ran at full adoption with the volumes and timings as set. */
+  hoursAtFull: number
+  net: AdoptionThreshold
+  firstYear: AdoptionThreshold
+}
+
+function threshold(target: number, hoursAtFull: number, loadedRate: number): AdoptionThreshold {
+  // Assisted time above manual time loses capacity as adoption rises, so no level is "covered from" there.
+  if (hoursAtFull < 0) return { exact: null, step: null }
+  if (target <= 0) return { exact: 0, step: 0 }
+  if (hoursAtFull === 0) return { exact: null, step: null }
+  const exact = target / (hoursAtFull * loadedRate)
+  const { step, max } = INPUT_RANGES.adoption
+  // The grid point at or above the exact share. The tolerance keeps a share that sits on a point from being pushed
+  // up by float noise; it can leave the figure at the step a few millionths of a dollar short of zero, which
+  // formatMoney shows as $0.
+  const onGrid = Number((Math.ceil(exact / step - 1e-9) * step).toFixed(2))
+  return { exact, step: onGrid <= max ? onGrid : null }
+}
+
+/**
+ * The §11 formulas solved for adoption (D-51): the share, applied to every enabled row, from which the net and the
+ * first year (setup included) are zero or better. Pure; nothing is clipped.
+ */
+export function adoptionToCover(inputs: ValueInputs): AdoptionToCover {
+  const hoursAtFull = inputs.rows.reduce(
+    (n, r) => n + (r.enabled ? (r.volumePerMonth * 12 * (r.manualMinutes - r.assistedMinutes)) / 60 : 0),
+    0,
+  )
+  const recurring = inputs.toolCost + inputs.maintenanceHours * inputs.loadedRate
+  return {
+    hoursAtFull,
+    net: threshold(recurring, hoursAtFull, inputs.loadedRate),
+    firstYear: threshold(recurring + inputs.setupCost, hoursAtFull, inputs.loadedRate),
+  }
+}
+
 function sameInputs(a: ValueInputs, b: ValueInputs): boolean {
   if (a.loadedRate !== b.loadedRate || a.toolCost !== b.toolCost) return false
   if (a.maintenanceHours !== b.maintenanceHours || a.setupCost !== b.setupCost) return false

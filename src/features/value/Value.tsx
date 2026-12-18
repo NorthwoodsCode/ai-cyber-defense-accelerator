@@ -1,11 +1,12 @@
 import { RotateCcw } from 'lucide-react'
+import { adoptionSentence } from '../../app/adoption'
 import { formatHours, formatMoney, formatPercent } from '../../app/format'
 import { useStore } from '../../app/useStore'
 import { RESET_ASSUMPTIONS } from '../../app/text'
 import { SliderField } from '../../components/Field'
 import { Page, Section } from '../../components/Page'
 import {
-  computeValue, HOURS_PER_YEAR, INPUT_RANGES, PRESET_LABELS, PRESETS, presetMatching, VALUE_CAPTION, type PresetId, type ValueInputs, type WorkRow,
+  adoptionToCover, computeValue, HOURS_PER_YEAR, INPUT_RANGES, PRESET_LABELS, PRESETS, presetMatching, VALUE_CAPTION, type PresetId, type ValueInputs, type WorkRow,
 } from '../../domain/value'
 
 const PRESET_IDS: PresetId[] = ['conservative', 'base', 'optimistic']
@@ -14,6 +15,7 @@ const PRESET_IDS: PresetId[] = ['conservative', 'base', 'optimistic']
 export function Value() {
   const { valueInputs, setValueInputs } = useStore()
   const result = computeValue(valueInputs)
+  const threshold = adoptionSentence(adoptionToCover(valueInputs))
   const active = presetMatching(valueInputs)
 
   const update = (patch: Partial<ValueInputs>) => setValueInputs({ ...valueInputs, ...patch })
@@ -144,6 +146,9 @@ export function Value() {
               </dd>
             </div>
           </dl>
+          <p className="results__threshold" data-testid="adoption-to-cover">
+            {threshold}
+          </p>
           <p className="footnote" data-testid="caption">
             {VALUE_CAPTION}
           </p>
