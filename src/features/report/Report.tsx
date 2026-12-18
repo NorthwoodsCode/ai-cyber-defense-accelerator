@@ -2,12 +2,14 @@ import { Printer } from 'lucide-react'
 import { adoptionSentence } from '../../app/adoption'
 import { formatHours, formatMoney, formatNumber, formatOf, formatPercent } from '../../app/format'
 import { controlText, dutiesShort, shortDecision } from '../../app/ledger'
+import { largestSwingSentence } from '../../app/pilot'
 import { REPORT_LEDGER_NOTE } from '../../app/text'
 import { useStore } from '../../app/useStore'
 import { Page } from '../../components/Page'
 import { SourceLinks } from '../../components/SourceLink'
 import { formatDuration } from '../../domain/clock'
 import { controlsThatActed, decisionRows, dutiesFor } from '../../domain/ledger'
+import { assumptionSwing } from '../../domain/pilot'
 import {
   actionableCount, awaitingApproval, closedAfterDue, closureOutcomes, overdueCount, sourceObservations, timeToClosure, verificationFailures, verifiedFixes,
 } from '../../domain/metrics'
@@ -160,6 +162,7 @@ export function Report() {
             <strong>{formatMoney(capacity.firstYear)}</strong>; break-even <strong>{formatHours(capacity.breakEvenHours)}</strong> a year. Capacity equivalent, not cash savings.
           </p>
           <p data-testid="report-adoption">{adoptionSentence(adoptionToCover(valueInputs))}</p>
+          <p data-testid="report-swing">{largestSwingSentence(assumptionSwing(valueInputs))}</p>
         </section>
 
         <section>

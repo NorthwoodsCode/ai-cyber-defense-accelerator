@@ -4,6 +4,10 @@ export const GUIDED_HINT = 'Guided demo is driving. Exit tour to explore.'
 export const ROLE_CAPTION = 'Role simulation, not access control'
 export const TIMELINE_NOTE = 'Browser-side event log for this session. Not a tamper-proof audit trail.'
 export const LEDGER_NOTE = 'Who decided what, read from the browser-side event log of this simulated session. Not a tamper-proof audit trail.'
+export const PILOT_NOTE =
+  'Each figure is solved from the same formulas with every other assumption held as set: from there, if the others hold, the first year, setup included, is zero or better. Illustrative; a pilot would measure these.'
+export const SWING_NOTE =
+  'Each assumption moved a quarter down and a quarter up from its current value, within its slider range, the others held as set; the first year, setup included, at each end. Not a forecast.'
 export const REPORT_LEDGER_NOTE =
   'From the browser-side event log of this simulated session, not a tamper-proof audit trail. A guard that rejects a command appends no event, so blocked actions are not listed.'
 export const START_GUIDED = 'Start guided demo'

@@ -109,6 +109,60 @@
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr));
 }
 
+/* Pilot measurement (D-53) */
+.pilot {
+  margin: 0;
+}
+
+.pilot__rate {
+  margin: 0.75rem 0 0.25rem;
+  font-weight: 600;
+}
+
+.swing {
+  margin: 0;
+  display: grid;
+  gap: 0.6rem;
+}
+
+.swing__item {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.2rem 0.75rem;
+  align-items: center;
+}
+
+@media (min-width: 640px) {
+  .swing__item {
+    grid-template-columns: minmax(0, 14rem) minmax(4rem, 1fr) minmax(0, 20rem);
+  }
+}
+
+.swing__label {
+  font-weight: 600;
+  font-size: 0.9375rem;
+}
+
+.swing__bar {
+  display: block;
+  height: 8px;
+  border-radius: 999px;
+  background: var(--surface-2);
+  overflow: hidden;
+}
+
+.swing__fill {
+  display: block;
+  height: 100%;
+  background: var(--accent);
+  border-radius: inherit;
+}
+
+.swing__text {
+  font-size: 0.9375rem;
+  color: var(--muted);
+}
+
 /* Decisions and controls (D-52) */
 .ledger__duties {
   margin: 0.75rem 0 0.25rem;
