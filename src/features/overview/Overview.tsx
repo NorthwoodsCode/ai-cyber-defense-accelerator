@@ -16,6 +16,7 @@ import { formatScenarioTime } from '../../domain/clock'
 import { closureOutcomes, kpis, overdueCases, pipelineCounts, priorityDistribution, priorityQueue, sourceObservations } from '../../domain/metrics'
 import { assessedCount, READINESS, READINESS_STATUS_LABELS } from '../../domain/readiness'
 import { computeValue } from '../../domain/value'
+import { WorkInMotion } from './WorkInMotion'
 
 /** The showcase dashboard (D-27). Every figure comes from metrics.ts or value.ts. */
 export function Overview() {
@@ -106,6 +107,8 @@ export function Overview() {
       <Section title="Pipeline" id="pipeline" tourTarget="pipeline" aside={<span className="muted">observed → actionable → owned → approved → verified</span>}>
         <PipelineFlow counts={pipeline} sweep={guided && tourStep === 8 && stepDone} />
       </Section>
+
+      <WorkInMotion />
 
       <div className="grid grid--2">
         <Section title="Actionable findings by priority" id="priority-chart" aside={<span className="muted">Policy v2, first matching rule</span>}>

@@ -14,6 +14,8 @@ export const AUDIT_NOTE =
   'Which rule decided each invented finding, read from the same policy code as the case screens. Policy v2 is a fixed rule table: not CVSS, not SSVC, not a model, and a few invented findings measure nothing about it.'
 export const DUPLICATE_NOTE =
   'Matched on asset, rule and component across different simulated tools; titles and severity are never compared. Decisions are read from the browser-side event log of this simulated session, not a tamper-proof audit trail.'
+export const MOTION_NOTE =
+  "Fictional items in scenario time: who the next move waits on, read from each item's status and its last log entry. The columns are the three simulated personas, not a staffing figure; no rate, average or target is implied."
 export const REPORT_LEDGER_NOTE =
   'From the browser-side event log of this simulated session, not a tamper-proof audit trail. A guard that rejects a command appends no event, so blocked actions are not listed.'
 export const START_GUIDED = 'Start guided demo'

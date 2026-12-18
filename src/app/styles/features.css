@@ -208,6 +208,55 @@
   color: var(--muted);
 }
 
+/* Work in motion (D-56) */
+.motion {
+  display: grid;
+  gap: 1rem;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+}
+
+.motion__column {
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 0.75rem;
+  min-width: 0;
+}
+
+.motion__title {
+  margin: 0;
+  font-size: 1rem;
+}
+
+.motion__summary {
+  margin: 0.25rem 0 0.5rem;
+}
+
+.motion__list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.5rem;
+}
+
+.motion__item {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem 0.5rem;
+  align-items: center;
+  font-size: 0.9375rem;
+}
+
+.motion__wait {
+  font-weight: 600;
+  margin-left: auto;
+}
+
+.motion__footer {
+  margin: 0.75rem 0 0.25rem;
+  font-weight: 600;
+}
+
 /* Policy audit and duplicate correlation (D-55) */
 .audit {
   margin: 0;
