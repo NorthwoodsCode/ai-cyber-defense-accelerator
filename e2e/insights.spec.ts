@@ -63,3 +63,31 @@ test('L2: a fresh session has no chain and no control; a case opened and assigne
   await expect(controls).toHaveCount(1)
   await expect(controls.first()).toContainText('Duplicate correlation')
 })
+
+test('P1: the capacity page says what a pilot has to show and which assumption matters most; they follow the preset and the report names the largest (D-53)', async ({ page }) => {
+  await page.goto('./#/value')
+  await expect(page.getByTestId('pilot-rate')).toHaveText('Loaded rate at least $24/hour (now $60/hour).')
+  await expect(page.getByTestId('pilot-triage')).toHaveText('Finding triage and routing: assisted minutes at or under 18 (now 6); covered at any volume (now 120 a month).')
+  await expect(page.getByTestId('pilot-rows').locator('li')).toHaveCount(3)
+  const swings = page.getByTestId('swing').locator('li')
+  await expect(swings).toHaveCount(16)
+  await expect(swings.first()).toContainText('Loaded rate')
+  await expect(swings.first()).toContainText('first year $7,210 at $45/hour to $17,350 at $75/hour')
+  await expect(swings.nth(1)).toContainText('Finding triage and routing: manual minutes per event')
+  // The first bar is the full width; a later one is shorter.
+  const widths = await swings.locator('.swing__fill').evaluateAll((els) => els.map((el) => (el as HTMLElement).getBoundingClientRect().width))
+  expect(widths[0]).toBeGreaterThan(0)
+  expect(widths[1]!).toBeLessThan(widths[0]!)
+
+  await page.getByTestId('preset-conservative').click()
+  await expect(page.getByTestId('pilot-rate')).toHaveText('Loaded rate at least $77/hour (now $60/hour).')
+  await expect(page.getByTestId('pilot-triage')).toHaveText('Finding triage and routing: assisted minutes at or under 5 (now 9); at least 185 events a month (now 120).')
+
+  await page.getByTestId('enable-triage').uncheck()
+  await expect(page.getByTestId('pilot-rows').locator('li')).toHaveCount(2)
+  await expect(swings).toHaveCount(12)
+
+  await page.getByTestId('reset-assumptions').click()
+  await page.goto('./#/report')
+  await expect(page.getByTestId('report-swing')).toHaveText('Most sensitive assumption: loaded rate; a quarter down or up ($45/hour to $75/hour) gives a first year of $7,210 to $17,350.')
+})
