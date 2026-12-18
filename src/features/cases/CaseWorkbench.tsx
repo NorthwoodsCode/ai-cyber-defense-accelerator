@@ -2,6 +2,7 @@ import { CircleCheck, CircleX, ClipboardCheck, FlaskConical, Timer, UserCheck, W
 import { useState } from 'react'
 import { useParams } from 'react-router'
 import { caseAnswer } from '../../app/caseQuestion'
+import { intervalLabel } from '../../app/describe'
 import { useStore } from '../../app/useStore'
 import { ActionButton } from '../../components/ActionButton'
 import { Chip, PriorityChip, SeverityChip, SourceChip, StatusChip } from '../../components/Chip'
@@ -9,7 +10,7 @@ import { EmptyState } from '../../components/EmptyState'
 import { Page, Section } from '../../components/Page'
 import { Timeline } from '../../components/Timeline'
 import { formatDuration, formatScenarioTime, isOverdue } from '../../domain/clock'
-import { caseEvents, closedAfterDue, timeToClosure } from '../../domain/metrics'
+import { caseEvents, caseIntervals, closedAfterDue, timeToClosure } from '../../domain/metrics'
 import { RESPONSE_TARGET_DAYS, whatWouldChange } from '../../domain/priority'
 import { assetById, caseById, findingById, PERSONAS, personaName } from '../../domain/seed'
 import { PLAN_V1, PLAN_V2 } from '../../domain/tour'
@@ -68,6 +69,7 @@ function Workbench({ c }: { c: RemediationCase }) {
   const late = closedAfterDue(c)
   const example = c.plan ? PLAN_V2 : PLAN_V1
   const asked = caseAnswer(c)
+  const intervals = new Map(caseIntervals(state, c.id).map((i) => [i.seq, intervalLabel(i)]))
 
   return (
     <Page
@@ -367,7 +369,7 @@ function Workbench({ c }: { c: RemediationCase }) {
       </Section>
 
       <Section title="Event timeline" id="timeline">
-        <Timeline events={caseEvents(state, c.id)} emptyText="No events for this case yet." showNote />
+        <Timeline events={caseEvents(state, c.id)} emptyText="No events for this case yet." showNote intervals={intervals} />
       </Section>
     </Page>
   )

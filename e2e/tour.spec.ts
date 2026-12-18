@@ -403,6 +403,29 @@ test('D-49 case question: the question sits above the sections and its two lines
   await expect(page.getByTestId('case-next')).toHaveText('Nothing. The case is closed on a passed check.')
 })
 
+test('D-50 interval labels: every case timeline row says how long it waited on the one before; the overview list carries none', async ({ page }) => {
+  await page.goto('./#/cases/C-001?tour=8')
+  await expect(rail(page)).toHaveAttribute('data-tour-step', '8')
+  const labels = page.locator('#timeline .timeline__interval')
+  await expect(labels).toHaveText([
+    '40 min after the finding was observed',
+    '10 min after opening',
+    '1 h 00 min after assignment',
+    '1 h 00 min after submission',
+    '21 h 00 min after approval',
+    '1 h 30 min after the fix',
+    '45 min after the failure',
+    '30 min after submission',
+  ])
+  await pressPrimary(page)
+  await expect(page).toHaveURL(/#\/$/)
+  await expect(page.locator('.timeline__interval')).toHaveCount(0)
+  await page.goto('./#/cases/C-001')
+  await expect(labels).toHaveCount(11)
+  await expect(labels.last()).toHaveText('5 min after the pass')
+  await expect(labels.nth(8)).toHaveText('1 h 45 min after approval')
+})
+
 test('D-47 switches: Dim page and Motion are switches with the documented defaults; Esc takes the overlay away', async ({ page }, testInfo) => {
   const motion = testInfo.project.name === 'desktop-motion'
   const wide = testInfo.project.name !== 'tablet' && testInfo.project.name !== 'mobile'

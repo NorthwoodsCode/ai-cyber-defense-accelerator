@@ -14,7 +14,7 @@ A five-minute guided browser demonstration of how findings from AI-assisted code
 - A deterministic, inspectable priority policy explains why one case goes first.
 - An engineer proposes a plan with the evidence that would prove it. A reviewer approves that exact version.
 - A recorded fix fails verification. The case cannot close, the plan is revised, and the approval must be renewed.
-- Every case opens with the question it answers, the answer so far and the next hand-off, all read from the recorded events. The overview, the report and the tour's finale say how many closures came in late.
+- Every case opens with the question it answers, the answer so far and the next hand-off, all read from the recorded events, and each row of its timeline says how long it waited on the one before. The overview, the report and the tour's finale say how many closures came in late.
 - A readiness checklist with cited provider requirements, a staff-time capacity model, and a one-page printable summary.
 
 ## Real, simulated, proposed
@@ -51,15 +51,15 @@ flowchart LR
 
 [![CI](https://github.com/NorthwoodsCode/ai-cyber-defense-accelerator/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/NorthwoodsCode/ai-cyber-defense-accelerator/actions/workflows/ci.yml)
 
-- **Tests on every push.** 198 unit tests (Vitest, domain, configuration and the tour's presentation helpers) plus 2 tests of the analytics loader; 23 browser tests across four Playwright projects (desktop, tablet, phone, desktop with motion), 81 passing and 11 skipped by design (motion-only checks skip under reduced motion, bottom-sheet checks skip at desktop widths). The browser suite walks all eleven tour steps with the spotlight on the right element at each, asserts zero cross-origin requests, repeats the tour offline, prints the report to one page and runs axe on every route in both themes.
-- **Bundle.** 122.5 KB of gzipped JavaScript against a 200 KB budget (`npm run size`).
-- **Lighthouse, desktop preset.** Lighthouse 13.8.0 with Chrome 159, run on 2026-12-17 (23:14 UTC) against `vite preview` of the production build at `http://localhost:4173/ai-cyber-defense-accelerator/` (`npm run lighthouse`, simulated throttling):
+- **Tests on every push.** 204 unit tests (Vitest, domain, configuration and the tour's presentation helpers) plus 2 tests of the analytics loader; 24 browser tests across four Playwright projects (desktop, tablet, phone, desktop with motion), 85 passing and 11 skipped by design (motion-only checks skip under reduced motion, bottom-sheet checks skip at desktop widths). The browser suite walks all eleven tour steps with the spotlight on the right element at each, asserts zero cross-origin requests, repeats the tour offline, prints the report to one page and runs axe on every route in both themes.
+- **Bundle.** 122.7 KB of gzipped JavaScript against a 200 KB budget (`npm run size`).
+- **Lighthouse, desktop preset.** Lighthouse 13.8.0 with Chrome 159, run on 2026-12-18 (00:13 UTC) against `vite preview` of the production build at `http://localhost:4173/ai-cyber-defense-accelerator/` (`npm run lighthouse`, simulated throttling):
 
   | Performance | Accessibility | Best practices | SEO |
   |:-:|:-:|:-:|:-:|
-  | 99 | 100 | 100 | 91 |
+  | 100 | 100 | 100 | 91 |
 
-  The runs of 2026-12-14 against the live URL and of 2026-12-17 at 21:56 UTC scored 100 on performance; the figure moves by a few points from run to run (95 to 100 across three runs on 2026-12-17) with total blocking time near its threshold, and the other three scores have not moved. The one failing SEO audit is `robots.txt`, and both reports give the same reason: `Fetch of robots.txt failed: ... CSP violation`. Lighthouse fetches `/robots.txt` from inside the page, and the page's Content-Security-Policy allows no connection except the analytics endpoint, so the fetch is blocked by design. (The host root, which this project site does not control, has no `robots.txt` either; the project path returns 404.) Lighthouse 13 also scores an "agentic browsing" category (`llms.txt`, an ARD manifest); it is not a target and scored 50.
+  The runs of 2026-12-14 against the live URL and of 2026-12-17 gave the same four scores. The performance figure moves with the machine's load: runs started right after the browser suite scored 88 to 99 on the same builds, with total blocking time the only audit that moved, while the other three scores have never changed. The one failing SEO audit is `robots.txt`, and both reports give the same reason: `Fetch of robots.txt failed: ... CSP violation`. Lighthouse fetches `/robots.txt` from inside the page, and the page's Content-Security-Policy allows no connection except the analytics endpoint, so the fetch is blocked by design. (The host root, which this project site does not control, has no `robots.txt` either; the project path returns 404.) Lighthouse 13 also scores an "agentic browsing" category (`llms.txt`, an ARD manifest); it is not a target and scored 50.
 - **Live checks.** After each deploy, an automated Chromium run has opened the live URL and completed the whole tour, in both colour themes since the dark theme landed. The owner completed the tour on the live URL from a phone and a laptop on 2026-12-14.
 
 ## Jump to a step

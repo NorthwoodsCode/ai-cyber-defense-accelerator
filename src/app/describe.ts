@@ -1,4 +1,6 @@
 /** One line of plain language per event, for timelines. Pure. */
+import { formatDuration } from '../domain/clock'
+import type { CaseInterval } from '../domain/metrics'
 import { personaName } from '../domain/seed'
 import type { DomainEvent, PersonaId } from '../domain/types'
 import { SIMULATED_LABEL } from '../domain/workflow'
@@ -41,4 +43,33 @@ export function describeEvent(e: DomainEvent): EventLine {
     default:
       return { text: `${who}: ${String(e.type)}`, note: null }
   }
+}
+
+/** What the previous event is called in an interval label (D-50). */
+function sinceWord(previous: DomainEvent | null): string {
+  if (!previous) return 'the finding was observed'
+  switch (previous.type) {
+    case 'OPEN_CASE':
+      return 'opening'
+    case 'ASSIGN':
+      return 'assignment'
+    case 'SUBMIT_PLAN':
+      return 'submission'
+    case 'APPROVE_PLAN':
+      return 'approval'
+    case 'REJECT_PLAN':
+      return 'the rejection'
+    case 'RECORD_REMEDIATION':
+      return 'the fix'
+    case 'RECORD_VERIFICATION':
+      return previous.payload.result === 'failed' ? 'the failure' : 'the pass'
+    default:
+      // Nothing follows a close, and clock advances carry no case; the wording stays sensible should that change.
+      return 'the previous step'
+  }
+}
+
+/** `1 h 30 min after the fix`, `40 min after the finding was observed`. Pure. */
+export function intervalLabel(i: CaseInterval): string {
+  return `${formatDuration(i.minutes)} after ${sinceWord(i.previous)}`
 }
