@@ -1101,9 +1101,14 @@ p {
     margin: 10mm 12mm 14mm;
   }
 
-  /* 11 px (8.25 pt) since D-52: the report's Decisions and controls section needs the room on one Letter page. */
+  /*
+   * 11 px (8.25 pt) since D-52: the report's Decisions and controls section needs the room on one Letter page.
+   * The print face is pinned to Arial, or its metric twin Liberation Sans on Linux, so the page count does not depend
+   * on what `system-ui` resolves to: a runner whose default sans is DejaVu Sans printed two pages (CI, 2026-12-18).
+   */
   html {
     font-size: 11px;
+    --font: Arial, 'Liberation Sans', 'Helvetica Neue', Helvetica, sans-serif;
   }
 
   .masthead {
