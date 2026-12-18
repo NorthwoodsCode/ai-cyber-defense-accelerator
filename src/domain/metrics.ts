@@ -2,7 +2,7 @@
 import { diffMinutes, isOverdue } from './clock'
 import { actionableFindings } from './dedupe'
 import { decide, PRIORITY_ORDER } from './priority'
-import { assetById } from './seed'
+import { assetById, findingById } from './seed'
 import type { AppState, Asset, DomainEvent, Finding, Priority, PriorityDecision, RemediationCase } from './types'
 
 export const sourceObservations = (state: AppState): number => state.findings.length
@@ -143,6 +143,34 @@ export function closureOutcomes(state: AppState): ClosureOutcomes {
     if (late > 0) out.late += 1
     else out.onTime += 1
   }
+  return out
+}
+
+export interface CaseInterval {
+  /** The event the label belongs to. */
+  seq: number
+  /** Minutes since `previous`, or since the finding was observed when `previous` is null. */
+  minutes: number
+  previous: DomainEvent | null
+}
+
+/**
+ * How long each of a case's events waited on the one before it (D-50). The first row counts from the finding's
+ * observation. A row that would read negative is left out; nothing is averaged.
+ */
+export function caseIntervals(state: AppState, caseId: string): CaseInterval[] {
+  const c = state.cases.find((x) => x.id === caseId)
+  const observedAt = c ? findingById(state, c.findingId)?.observedAt : undefined
+  const events = caseEvents(state, caseId)
+  const out: CaseInterval[] = []
+  events.forEach((e, i) => {
+    const previous = events[i - 1] ?? null
+    const from = previous ? previous.at : observedAt
+    if (from === undefined) return
+    const minutes = diffMinutes(e.at, from)
+    if (minutes < 0) return
+    out.push({ seq: e.seq, minutes, previous })
+  })
   return out
 }
 

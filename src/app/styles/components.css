@@ -857,6 +857,17 @@ label.small {
   min-width: 0;
 }
 
+.timeline__interval {
+  color: var(--muted);
+  font-size: 0.9375rem;
+}
+
+/* The separator is decoration: the second declaration gives it empty alternative text where the syntax is known. */
+.timeline__interval::before {
+  content: '· ';
+  content: '· ' / '';
+}
+
 .timeline__note {
   display: block;
   color: var(--muted);
