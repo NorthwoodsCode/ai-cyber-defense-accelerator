@@ -8,7 +8,7 @@ describe('domain boundary (spec §5: src/domain imports nothing from React or th
   const files = readdirSync(DOMAIN_DIR).filter((f) => f.endsWith('.ts'))
 
   it('contains the modules the spec and plan name', () => {
-    const expected = ['clock.ts', 'dedupe.ts', 'ledger.ts', 'metrics.ts', 'pilot.ts', 'priority.ts', 'readiness.ts', 'seed.ts', 'session.ts', 'tour.ts', 'types.ts', 'value.ts', 'workflow.ts']
+    const expected = ['clock.ts', 'dedupe.ts', 'ledger.ts', 'metrics.ts', 'pilot.ts', 'priority.ts', 'readiness.ts', 'replayFrames.ts', 'seed.ts', 'session.ts', 'tour.ts', 'types.ts', 'value.ts', 'workflow.ts']
     expect(files.sort()).toEqual(expected)
   })
 

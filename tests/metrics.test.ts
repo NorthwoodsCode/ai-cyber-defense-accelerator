@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { createSeed } from '../src/domain/seed'
 import {
-  caseEvents, closureOutcomes, kpis, openWork, overdueCases, pipelineCounts, priorityQueue, recentActivity, timeToClosure, closedAfterDue,
+  caseEvents, closureOutcomes, kpis, openWork, overdueCases, pipelineCounts, priorityQueue, recentActivity, sourceCount, timeToClosure, closedAfterDue,
 } from '../src/domain/metrics'
 import { stateAfterStep } from '../src/domain/tour'
 import { addDays } from '../src/domain/clock'
@@ -18,6 +18,13 @@ describe('metrics and selectors (spec §7.6, §4.2, D-09, D-18)', () => {
   it('pipeline strip: observed → actionable → owned → approved → verified', () => {
     expect(pipelineCounts(createSeed())).toEqual({ observed: 6, actionable: 6, owned: 0, approved: 0, verified: 0 })
     expect(pipelineCounts(stateAfterStep(3))).toEqual({ observed: 6, actionable: 5, owned: 1, approved: 0, verified: 0 })
+  })
+
+  it('counts the distinct simulated source tools, merged findings included (D-54)', () => {
+    expect(sourceCount(createSeed())).toBe(2)
+    expect(sourceCount(stateAfterStep(3))).toBe(2)
+    expect(sourceCount({ findings: createSeed().findings.filter((f) => f.source === 'sim-scanner') })).toBe(1)
+    expect(sourceCount({ findings: [] })).toBe(0)
     expect(pipelineCounts(stateAfterStep(5))).toEqual({ observed: 6, actionable: 5, owned: 1, approved: 1, verified: 0 })
     expect(pipelineCounts(stateAfterStep(7))).toEqual({ observed: 6, actionable: 5, owned: 1, approved: 1, verified: 0 })
     expect(pipelineCounts(stateAfterStep(8))).toEqual({ observed: 6, actionable: 5, owned: 1, approved: 1, verified: 1 })
