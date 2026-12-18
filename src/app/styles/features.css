@@ -63,6 +63,12 @@
   box-shadow: var(--shadow);
 }
 
+.results__threshold {
+  margin: 0.75rem 0 0;
+  font-size: 0.9375rem;
+  line-height: 1.45;
+}
+
 .hero {
   margin: 0.5rem 0 1rem;
   display: flex;
