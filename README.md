@@ -15,7 +15,7 @@ A five-minute guided browser demonstration of how findings from AI-assisted code
 - An engineer proposes a plan with the evidence that would prove it. A reviewer approves that exact version.
 - A recorded fix fails verification. The case cannot close, the plan is revised, and the approval must be renewed.
 - Every case opens with the question it answers, the answer so far and the next hand-off, all read from the recorded events, and each row of its timeline says how long it waited on the one before. The overview, the report and the tour's finale say how many closures came in late.
-- A readiness checklist with cited provider requirements, a staff-time capacity model, and a one-page printable summary.
+- A readiness checklist with cited provider requirements, a staff-time capacity model that also says from what adoption its costs are covered, and a one-page printable summary.
 
 ## Real, simulated, proposed
 
@@ -51,9 +51,9 @@ flowchart LR
 
 [![CI](https://github.com/NorthwoodsCode/ai-cyber-defense-accelerator/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/NorthwoodsCode/ai-cyber-defense-accelerator/actions/workflows/ci.yml)
 
-- **Tests on every push.** 204 unit tests (Vitest, domain, configuration and the tour's presentation helpers) plus 2 tests of the analytics loader; 24 browser tests across four Playwright projects (desktop, tablet, phone, desktop with motion), 85 passing and 11 skipped by design (motion-only checks skip under reduced motion, bottom-sheet checks skip at desktop widths). The browser suite walks all eleven tour steps with the spotlight on the right element at each, asserts zero cross-origin requests, repeats the tour offline, prints the report to one page and runs axe on every route in both themes.
-- **Bundle.** 122.7 KB of gzipped JavaScript against a 200 KB budget (`npm run size`).
-- **Lighthouse, desktop preset.** Lighthouse 13.8.0 with Chrome 159, run on 2026-12-18 (00:13 UTC) against `vite preview` of the production build at `http://localhost:4173/ai-cyber-defense-accelerator/` (`npm run lighthouse`, simulated throttling):
+- **Tests on every push.** 214 unit tests (Vitest, domain, configuration and the tour's presentation helpers) plus 2 tests of the analytics loader; 25 browser tests across four Playwright projects (desktop, tablet, phone, desktop with motion), 89 passing and 11 skipped by design (motion-only checks skip under reduced motion, bottom-sheet checks skip at desktop widths). The browser suite walks all eleven tour steps with the spotlight on the right element at each, asserts zero cross-origin requests, repeats the tour offline, prints the report to one page and runs axe on every route in both themes.
+- **Bundle.** 123.2 KB of gzipped JavaScript against a 200 KB budget (`npm run size`).
+- **Lighthouse, desktop preset.** Lighthouse 13.8.0 with Chrome 159, run on 2026-12-18 (00:57 UTC) against `vite preview` of the production build at `http://localhost:4173/ai-cyber-defense-accelerator/` (`npm run lighthouse`, simulated throttling):
 
   | Performance | Accessibility | Best practices | SEO |
   |:-:|:-:|:-:|:-:|
