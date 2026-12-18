@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test'
 import { LEDGER_NOTE } from '../src/app/text'
-import { openCaseByHand, rail, watchNetwork } from './helpers'
+import { actAs, openCaseByHand, rail, watchNetwork } from './helpers'
 
 test("L1: the ledger lists the scripted case's eleven decisions with roles and the duties line; the report names the four controls that acted (D-52)", async ({ page, baseURL }) => {
   const net = await watchNetwork(page, baseURL!)
@@ -134,4 +134,44 @@ test('R1: the About page replays the finished demo frame by frame from the keybo
   await page.getByTestId('replay-source-tour').click()
   await expect(range).toHaveAttribute('max', '12')
   await expect(readout).toHaveText('After event 12 of 12 · Day 2 · 14:35')
+})
+
+test('A1: the findings inbox audits the policy and explains the duplicate pair, before and after the coordinator decides (D-55)', async ({ page }) => {
+  await page.goto('./#/findings')
+  const audit = page.getByTestId('policy-audit')
+  await expect(audit.locator('summary')).toHaveText('6 actionable findings decided by 5 of 6 rules; R1 not triggered in this scenario.')
+  await audit.locator('summary').click()
+  const rows = audit.locator('tbody tr')
+  await expect(rows).toHaveCount(6)
+  await expect(rows.nth(0)).toContainText('F01')
+  await expect(rows.nth(0)).toContainText('R2')
+  await expect(rows.nth(0)).toContainText('Critical severity on an elevated asset.')
+  await expect(rows.nth(0)).toContainText('A lower source severity, or an asset that is internal and not high-criticality, would make this P2.')
+  await expect(rows.nth(5)).toContainText('F06')
+  await expect(rows.nth(5)).toContainText('R6')
+  await expect(rows.nth(5)).toContainText('Severity, exploitation, exposure are unknown, so this decision is provisional.')
+  await expect(page.getByTestId('rules-not-triggered')).toHaveText('Not triggered in this scenario: R1 (exploitation confirmed on an elevated asset, P1).')
+
+  const dup = page.getByTestId('duplicate-rows')
+  await expect(dup.locator('summary')).toHaveText('6 observations, 6 actionable findings: 1 pair awaiting a decision.')
+  await dup.locator('summary').click()
+  const pairs = dup.locator('tbody tr')
+  await expect(pairs).toHaveCount(1)
+  await expect(pairs.nth(0)).toContainText('A1|authz-server-side|quote-api')
+  await expect(pairs.nth(0)).toContainText("Awaiting the coordinator's decision.")
+
+  await actAs(page, 'avery')
+  await page.getByTestId('confirm-duplicate').click()
+  await expect(page.getByTestId('duplicate-suggestion')).toHaveCount(0)
+  await expect(audit.locator('summary')).toHaveText('5 actionable findings decided by 5 of 6 rules; R1 not triggered in this scenario.')
+  await expect(rows).toHaveCount(5)
+  await expect(rows.nth(1)).toContainText('F03')
+  await expect(dup.locator('summary')).toHaveText('6 observations, 5 actionable findings: 1 pair confirmed.')
+  await expect(pairs.nth(0)).toContainText('Confirmed by Avery (Coordinator) at Day 1 · 09:30, log entry 1. F02 is merged into F01; both records stay visible.')
+
+  await page.getByTestId('open-case-F01').click()
+  await expect(page).toHaveURL(/#\/cases\/C-001$/)
+  await page.goto('./#/findings')
+  await page.getByTestId('policy-audit').locator('summary').click()
+  await expect(page.getByTestId('policy-audit').locator('tbody tr').nth(0)).toContainText('C-001')
 })
