@@ -3,6 +3,9 @@
 export const GUIDED_HINT = 'Guided demo is driving. Exit tour to explore.'
 export const ROLE_CAPTION = 'Role simulation, not access control'
 export const TIMELINE_NOTE = 'Browser-side event log for this session. Not a tamper-proof audit trail.'
+export const LEDGER_NOTE = 'Who decided what, read from the browser-side event log of this simulated session. Not a tamper-proof audit trail.'
+export const REPORT_LEDGER_NOTE =
+  'From the browser-side event log of this simulated session, not a tamper-proof audit trail. A guard that rejects a command appends no event, so blocked actions are not listed.'
 export const START_GUIDED = 'Start guided demo'
 export const RESET_DEMO = 'Reset demo'
 export const EXIT_TOUR = 'Exit tour'

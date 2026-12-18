@@ -1101,8 +1101,9 @@ p {
     margin: 10mm 12mm 14mm;
   }
 
+  /* 11 px (8.25 pt) since D-52: the report's Decisions and controls section needs the room on one Letter page. */
   html {
-    font-size: 12px;
+    font-size: 11px;
   }
 
   .masthead {

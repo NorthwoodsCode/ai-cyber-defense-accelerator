@@ -1,10 +1,13 @@
 import { Printer } from 'lucide-react'
 import { adoptionSentence } from '../../app/adoption'
 import { formatHours, formatMoney, formatNumber, formatOf, formatPercent } from '../../app/format'
+import { controlText, dutiesShort, shortDecision } from '../../app/ledger'
+import { REPORT_LEDGER_NOTE } from '../../app/text'
 import { useStore } from '../../app/useStore'
 import { Page } from '../../components/Page'
 import { SourceLinks } from '../../components/SourceLink'
 import { formatDuration } from '../../domain/clock'
+import { controlsThatActed, decisionRows, dutiesFor } from '../../domain/ledger'
 import {
   actionableCount, awaitingApproval, closedAfterDue, closureOutcomes, overdueCount, sourceObservations, timeToClosure, verificationFailures, verifiedFixes,
 } from '../../domain/metrics'
@@ -21,6 +24,7 @@ export function Report() {
   const closed = state.cases.filter((c) => c.status === 'verified-closed')
   const closures = closureOutcomes(state)
   const requirements = READINESS.requirements.filter((r) => FIRST_TO_EVIDENCE.includes(r.id))
+  const controls = controlsThatActed(state)
 
   return (
     <Page
@@ -93,6 +97,40 @@ export function Report() {
               </dd>
             </div>
           </dl>
+        </section>
+
+        <section>
+          <h2>Decisions and controls</h2>
+          {state.cases.length === 0 ? (
+            <p data-testid="report-chains">No case opened yet.</p>
+          ) : (
+            <ul className="plain chains" data-testid="report-chains">
+              {state.cases.map((c) => {
+                const duties = dutiesShort(dutiesFor(state, c.id))
+                return (
+                  <li key={c.id}>
+                    <strong>{c.id}</strong> ({c.findingId}): {decisionRows(state, c.id).map(shortDecision).join(' · ')}.{duties && ` ${duties}`}
+                  </li>
+                )
+              })}
+            </ul>
+          )}
+          <p className="chains__label">Controls that acted</p>
+          {controls.length === 0 ? (
+            <p data-testid="report-controls">No safeguard has left a trace yet.</p>
+          ) : (
+            <ul className="plain chains" data-testid="report-controls">
+              {controls.map((c) => {
+                const line = controlText(c)
+                return (
+                  <li key={c.seq}>
+                    <strong>{line.title}.</strong> {line.text}
+                  </li>
+                )
+              })}
+            </ul>
+          )}
+          <p className="muted small">{REPORT_LEDGER_NOTE}</p>
         </section>
 
         <section>
