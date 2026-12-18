@@ -8,6 +8,8 @@ export const PILOT_NOTE =
   'Each figure is solved from the same formulas with every other assumption held as set: from there, if the others hold, the first year, setup included, is zero or better. Illustrative; a pilot would measure these.'
 export const SWING_NOTE =
   'Each assumption moved a quarter down and a quarter up from its current value, within its slider range, the others held as set; the first year, setup included, at each end. Not a forecast.'
+export const REPLAY_NOTE =
+  'Every frame is replay(seed, events) over the first N events, through the same apply as the live screens. Browser-side event log of a simulated session, not a tamper-proof audit trail.'
 export const REPORT_LEDGER_NOTE =
   'From the browser-side event log of this simulated session, not a tamper-proof audit trail. A guard that rejects a command appends no event, so blocked actions are not listed.'
 export const START_GUIDED = 'Start guided demo'

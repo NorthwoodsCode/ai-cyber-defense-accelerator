@@ -109,6 +109,51 @@
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr));
 }
 
+/* Replay the scenario (D-54) */
+.replay__sources {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-bottom: 0.75rem;
+}
+
+.replay .field__range {
+  width: 100%;
+  max-width: none;
+}
+
+.replay__event {
+  margin: 0.5rem 0;
+  font-weight: 600;
+}
+
+.replay__kpis {
+  margin: 0.5rem 0;
+}
+
+.replay__delta {
+  font-weight: 400;
+}
+
+.replay__pipeline {
+  margin: 0.25rem 0 0.5rem;
+  font-size: 0.9375rem;
+}
+
+.replay__cases {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1rem;
+  align-items: center;
+  margin: 0.25rem 0 0.5rem;
+}
+
+.replay__case {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
 /* Pilot measurement (D-53) */
 .pilot {
   margin: 0;
