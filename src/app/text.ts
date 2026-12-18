@@ -10,6 +10,10 @@ export const SWING_NOTE =
   'Each assumption moved a quarter down and a quarter up from its current value, within its slider range, the others held as set; the first year, setup included, at each end. Not a forecast.'
 export const REPLAY_NOTE =
   'Every frame is replay(seed, events) over the first N events, through the same apply as the live screens. Browser-side event log of a simulated session, not a tamper-proof audit trail.'
+export const AUDIT_NOTE =
+  'Which rule decided each invented finding, read from the same policy code as the case screens. Policy v2 is a fixed rule table: not CVSS, not SSVC, not a model, and a few invented findings measure nothing about it.'
+export const DUPLICATE_NOTE =
+  'Matched on asset, rule and component across different simulated tools; titles and severity are never compared. Decisions are read from the browser-side event log of this simulated session, not a tamper-proof audit trail.'
 export const REPORT_LEDGER_NOTE =
   'From the browser-side event log of this simulated session, not a tamper-proof audit trail. A guard that rejects a command appends no event, so blocked actions are not listed.'
 export const START_GUIDED = 'Start guided demo'

@@ -12,6 +12,7 @@ import { actionableCount, caseForFinding, decisionFor, sourceObservations } from
 import { PRIORITY_ORDER } from '../../domain/priority'
 import { assetById, findingById, PERSONAS, SOURCE_LABELS } from '../../domain/seed'
 import type { Command, Priority, SourceId } from '../../domain/types'
+import { Audit } from './Audit'
 
 type SourceFilter = 'all' | SourceId
 type PriorityFilter = 'all' | Priority
@@ -171,6 +172,8 @@ export function Findings() {
           </table>
         )}
       </Section>
+
+      <Audit />
     </Page>
   )
 }
