@@ -426,6 +426,19 @@ test('D-50 interval labels: every case timeline row says how long it waited on t
   await expect(labels.nth(8)).toHaveText('1 h 45 min after approval')
 })
 
+test('D-51 adoption to cover the costs: both thresholds under the result, they follow the preset, and the report repeats them', async ({ page }) => {
+  await page.goto('./#/value')
+  const line = page.getByTestId('adoption-to-cover')
+  const BASE = 'If every enabled work type ran at the same adoption: the recurring cost is covered from 25% (exact 22.8%); the first year, setup included, from 35% (exact 32.1%).'
+  await expect(line).toHaveText(BASE)
+  await page.getByTestId('preset-conservative').click()
+  await expect(line).toHaveText('If every enabled work type ran at the same adoption: the recurring cost is covered from 35% (exact 34.3%); the first year, setup included, from 50% (exact 48.1%).')
+  await page.getByTestId('reset-assumptions').click()
+  await expect(line).toHaveText(BASE)
+  await page.goto('./#/report')
+  await expect(page.getByTestId('report-adoption')).toHaveText(BASE)
+})
+
 test('D-47 switches: Dim page and Motion are switches with the documented defaults; Esc takes the overlay away', async ({ page }, testInfo) => {
   const motion = testInfo.project.name === 'desktop-motion'
   const wide = testInfo.project.name !== 'tablet' && testInfo.project.name !== 'mobile'
