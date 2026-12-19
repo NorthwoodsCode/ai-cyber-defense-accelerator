@@ -6,6 +6,23 @@ export const RESPONSE_TARGET_DAYS: Record<Priority, number> = { P1: 1, P2: 7, P3
 
 export const PRIORITY_ORDER: readonly Priority[] = ['P1', 'P2', 'P3', 'P4']
 
+export interface Rule {
+  id: RuleId
+  /** The §7.1 condition in plain words. */
+  condition: string
+  priority: Priority
+}
+
+/** The §7.1 table, in order, for the policy audit (D-55). `decide` is the implementation; this is its description. */
+export const RULES: readonly Rule[] = [
+  { id: 'R1', condition: 'exploitation confirmed on an elevated asset', priority: 'P1' },
+  { id: 'R2', condition: 'critical severity on an elevated asset', priority: 'P1' },
+  { id: 'R3', condition: 'exploitation confirmed, or critical severity, or high severity on an elevated asset', priority: 'P2' },
+  { id: 'R4', condition: 'high or medium severity', priority: 'P3' },
+  { id: 'R5', condition: 'low severity', priority: 'P4' },
+  { id: 'R6', condition: 'severity unknown', priority: 'P2' },
+]
+
 /** Unknown context is evaluated as the worse case. */
 export function isElevated(asset: Pick<Asset, 'exposure' | 'criticality'>): boolean {
   const exposed = asset.exposure === 'external' || asset.exposure === 'unknown'

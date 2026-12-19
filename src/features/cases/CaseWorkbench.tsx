@@ -3,13 +3,17 @@ import { useState } from 'react'
 import { useParams } from 'react-router'
 import { caseAnswer } from '../../app/caseQuestion'
 import { intervalLabel } from '../../app/describe'
+import { dutiesText } from '../../app/ledger'
+import { LEDGER_NOTE } from '../../app/text'
 import { useStore } from '../../app/useStore'
 import { ActionButton } from '../../components/ActionButton'
 import { Chip, PriorityChip, SeverityChip, SourceChip, StatusChip } from '../../components/Chip'
 import { EmptyState } from '../../components/EmptyState'
+import { LedgerTable } from '../../components/LedgerTable'
 import { Page, Section } from '../../components/Page'
 import { Timeline } from '../../components/Timeline'
 import { formatDuration, formatScenarioTime, isOverdue } from '../../domain/clock'
+import { decisionRows, dutiesFor } from '../../domain/ledger'
 import { caseEvents, caseIntervals, closedAfterDue, timeToClosure } from '../../domain/metrics'
 import { RESPONSE_TARGET_DAYS, whatWouldChange } from '../../domain/priority'
 import { assetById, caseById, findingById, PERSONAS, personaName } from '../../domain/seed'
@@ -70,6 +74,7 @@ function Workbench({ c }: { c: RemediationCase }) {
   const example = c.plan ? PLAN_V2 : PLAN_V1
   const asked = caseAnswer(c)
   const intervals = new Map(caseIntervals(state, c.id).map((i) => [i.seq, intervalLabel(i)]))
+  const ledger = decisionRows(state, c.id)
 
   return (
     <Page
@@ -366,6 +371,14 @@ function Workbench({ c }: { c: RemediationCase }) {
             Close case
           </ActionButton>
         </div>
+      </Section>
+
+      <Section title="Who decided what" id="ledger">
+        {ledger.length === 0 ? <p className="muted">No decision recorded for this case yet.</p> : <LedgerTable rows={ledger} />}
+        <p className="ledger__duties" data-testid="duties">
+          {dutiesText(dutiesFor(state, c.id))}
+        </p>
+        <p className="muted small">{LEDGER_NOTE}</p>
       </Section>
 
       <Section title="Event timeline" id="timeline">

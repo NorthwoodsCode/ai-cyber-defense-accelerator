@@ -29,6 +29,11 @@ export function formatNumber(n: number): string {
   return signed(n < 0, Math.abs(n).toLocaleString('en-US'))
 }
 
+/** `1 event`, `12 events`. */
+export function formatCount(n: number, noun: string, plural = `${noun}s`): string {
+  return `${formatNumber(n)} ${n === 1 ? noun : plural}`
+}
+
 /** `6 of 9`. */
 export function formatOf(part: number, whole: number): string {
   return `${formatNumber(part)} of ${formatNumber(whole)}`

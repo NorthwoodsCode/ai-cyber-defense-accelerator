@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { formatHours, formatMoney, formatNumber, formatOf, formatPercent } from '../src/app/format'
+import { formatCount, formatHours, formatMoney, formatNumber, formatOf, formatPercent } from '../src/app/format'
 
 const MINUS = '−'
 
@@ -32,5 +32,14 @@ describe('display formatting (spec §11 figures)', () => {
     expect(formatNumber(1284)).toBe('1,284')
     expect(formatNumber(6)).toBe('6')
     expect(formatOf(0, 9)).toBe('0 of 9')
+  })
+
+  it('counts a noun: one keeps the singular, anything else takes the plural (D-54)', () => {
+    expect(formatCount(1, 'event')).toBe('1 event')
+    expect(formatCount(0, 'event')).toBe('0 events')
+    expect(formatCount(12, 'event')).toBe('12 events')
+    expect(formatCount(1200, 'event')).toBe('1,200 events')
+    expect(formatCount(2, 'simulated tool')).toBe('2 simulated tools')
+    expect(formatCount(3, 'entry', 'entries')).toBe('3 entries')
   })
 })

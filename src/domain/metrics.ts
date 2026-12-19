@@ -54,6 +54,11 @@ export interface PipelineCounts {
 }
 
 /** observed → actionable → owned → approved → verified. */
+/** Distinct simulated source tools among the findings. */
+export function sourceCount(state: Pick<AppState, 'findings'>): number {
+  return new Set(state.findings.map((f) => f.source)).size
+}
+
 export function pipelineCounts(state: AppState): PipelineCounts {
   return {
     observed: sourceObservations(state),

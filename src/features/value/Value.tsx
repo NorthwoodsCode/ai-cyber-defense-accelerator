@@ -1,10 +1,12 @@
 import { RotateCcw } from 'lucide-react'
 import { adoptionSentence } from '../../app/adoption'
+import { assistedText, rateText, swingLabel, swingText, volumeText } from '../../app/pilot'
 import { formatHours, formatMoney, formatPercent } from '../../app/format'
 import { useStore } from '../../app/useStore'
-import { RESET_ASSUMPTIONS } from '../../app/text'
+import { PILOT_NOTE, RESET_ASSUMPTIONS, SWING_NOTE } from '../../app/text'
 import { SliderField } from '../../components/Field'
 import { Page, Section } from '../../components/Page'
+import { assumptionSwing, pilotThresholds } from '../../domain/pilot'
 import {
   adoptionToCover, computeValue, HOURS_PER_YEAR, INPUT_RANGES, PRESET_LABELS, PRESETS, presetMatching, VALUE_CAPTION, type PresetId, type ValueInputs, type WorkRow,
 } from '../../domain/value'
@@ -17,6 +19,9 @@ export function Value() {
   const result = computeValue(valueInputs)
   const threshold = adoptionSentence(adoptionToCover(valueInputs))
   const active = presetMatching(valueInputs)
+  const pilot = pilotThresholds(valueInputs)
+  const swings = assumptionSwing(valueInputs)
+  const widest = swings[0]?.span ?? 0
 
   const update = (patch: Partial<ValueInputs>) => setValueInputs({ ...valueInputs, ...patch })
   const updateRow = (id: WorkRow['id'], patch: Partial<WorkRow>) =>
@@ -97,6 +102,42 @@ export function Value() {
               <SliderField label="Maintenance hours a year" value={valueInputs.maintenanceHours} {...INPUT_RANGES.maintenanceHours} unit="h" onChange={(v) => update({ maintenanceHours: v })} />
               <SliderField label="Setup cost, once" value={valueInputs.setupCost} {...INPUT_RANGES.setupCost} format={formatMoney} onChange={(v) => update({ setupCost: v })} />
             </div>
+          </Section>
+
+          <Section title="What a pilot has to show" id="pilot">
+            {pilot.rows.length === 0 ? (
+              <p className="muted" data-testid="pilot-rows">Switch on a work type to see what a pilot has to show for it.</p>
+            ) : (
+              <ul className="plain pilot" data-testid="pilot-rows">
+                {pilot.rows.map((r) => {
+                  const row = valueInputs.rows.find((x) => x.id === r.id)!
+                  return (
+                    <li key={r.id} data-testid={`pilot-${r.id}`}>
+                      <strong>{r.label}:</strong> {assistedText(r.assisted, row.assistedMinutes)}; {volumeText(r.volume, row.volumePerMonth)}.
+                    </li>
+                  )
+                })}
+              </ul>
+            )}
+            <p className="pilot__rate" data-testid="pilot-rate">
+              {rateText(pilot.loadedRate, valueInputs.loadedRate)}
+            </p>
+            <p className="muted small">{PILOT_NOTE}</p>
+          </Section>
+
+          <Section title="Which assumption matters most" id="swing">
+            <ol className="plain swing" data-testid="swing">
+              {swings.map((sw) => (
+                <li key={`${sw.rowId ?? 'shared'}:${sw.field}`} className="swing__item" data-field={sw.field} data-row={sw.rowId ?? undefined}>
+                  <span className="swing__label">{swingLabel(sw)}</span>
+                  <span className="swing__bar" role="img" aria-label={`${swingLabel(sw)}: the first year moves ${formatMoney(sw.span)} between the two ends`}>
+                    <span className="swing__fill" style={{ width: `${widest > 0 ? (sw.span / widest) * 100 : 0}%` }} />
+                  </span>
+                  <span className="swing__text">{swingText(sw)}</span>
+                </li>
+              ))}
+            </ol>
+            <p className="muted small">{SWING_NOTE}</p>
           </Section>
         </div>
 

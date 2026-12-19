@@ -3,6 +3,7 @@ import { Page, Section } from '../../components/Page'
 import { SourceLink } from '../../components/SourceLink'
 import { READINESS } from '../../domain/readiness'
 import { REPO_URL } from '../../app/site'
+import { Replay } from './Replay'
 
 const ARCHITECTURE = `scenario.json ──► replay(seed, events) ──► AppState ──► selectors/metrics ──► screens
                         ▲                                   │
@@ -107,6 +108,10 @@ export function About() {
         <pre className="diagram" tabIndex={0} role="region" aria-label="Architecture diagram: scenario data is replayed through apply into app state, selectors derive the screens, the tour script and explore controls both send commands, and the event log feeds the timeline and session storage">
           {ARCHITECTURE}
         </pre>
+      </Section>
+
+      <Section title="Replay the scenario" id="replay" aside={<span className="muted">state = replay(seed, events)</span>}>
+        <Replay />
       </Section>
 
       <Section title="Limitations and hard boundaries" id="limitations">
